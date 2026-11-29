@@ -21,6 +21,7 @@ import (
 
 	"github.com/EasyTidy/MeowFlixEmby/internal/app"
 	"github.com/EasyTidy/MeowFlixEmby/internal/config"
+	"github.com/EasyTidy/MeowFlixEmby/internal/i18n"
 	"github.com/EasyTidy/MeowFlixEmby/internal/instance"
 	"github.com/EasyTidy/MeowFlixEmby/internal/tray"
 	"github.com/EasyTidy/MeowFlixEmby/internal/ui"
@@ -117,10 +118,10 @@ type Daemon struct {
 	trayT tray.Tray
 	st    struct {
 		state          string
-		err            string
+		err            i18n.Msg
 		pendingReload  bool
 		pendingRestart bool
-		notes          map[string]string
+		notes          map[string]i18n.Msg
 		update         *update.Result
 		updateErr      string
 		updating       bool
@@ -128,6 +129,7 @@ type Daemon struct {
 		logFile        string
 		icon           string
 		theme          string
+		lang           string // ui.language as configured
 		updateCfg      config.UpdateConfig
 	}
 }
@@ -145,7 +147,7 @@ func New(opts Options) *Daemon {
 	}
 	d.log = slog.New(slog.NewTextHandler(d.sink, &slog.HandlerOptions{Level: d.level}))
 	d.st.state = "starting"
-	d.st.notes = map[string]string{}
+	d.st.notes = map[string]i18n.Msg{}
 	return d
 }
 
@@ -281,7 +283,7 @@ func (d *Daemon) reload(force bool) {
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			err = fmt.Errorf("配置文件不存在：%s。请在设置页填写，或复制 meowflix.example.yaml", path)
+			err = i18n.Errorf("配置文件不存在：%s。请在设置页填写，或复制 meowflix.example.yaml", path)
 		}
 		d.configError(err, nil)
 		return
@@ -310,7 +312,7 @@ func (d *Daemon) reload(force bool) {
 func (d *Daemon) configError(err error, cfg *config.Config) {
 	if d.cfg != nil {
 		d.log.Error("config reload failed; keeping the previous config", slog.String("err", err.Error()))
-		d.setStatus(func() { d.st.err = "新配置无效，仍在使用之前的配置：" + err.Error() })
+		d.setStatus(func() { d.st.err = i18n.M("新配置无效，仍在使用之前的配置：%s", err) })
 		return
 	}
 	d.log.Error("config not usable", slog.String("err", err.Error()))
@@ -320,7 +322,7 @@ func (d *Daemon) configError(err error, cfg *config.Config) {
 	d.applyShell(sanitizeShell(cfg))
 	d.setStatus(func() {
 		d.st.state = "config_error"
-		d.st.err = err.Error()
+		d.st.err = i18n.M("%s", err)
 	})
 	if d.uiSrv != nil {
 		d.log.Info("double-click meowflix.exe (or use the tray menu) to open the settings page and fix the config")
@@ -348,7 +350,7 @@ func (d *Daemon) apply(cfg *config.Config) {
 	old := d.cfg
 	d.cfg = cfg
 	d.applyShell(cfg)
-	d.setStatus(func() { d.st.err = "" })
+	d.setStatus(func() { d.st.err = i18n.Msg{} })
 
 	switch {
 	case d.run == nil:
@@ -383,7 +385,9 @@ func (d *Daemon) applyShell(cfg *config.Config) {
 	old := d.shell
 	d.shell = cfg
 	d.configureLog(cfg.Log)
-	d.setStatus(func() { d.st.theme = cfg.UI.Theme })
+	i18n.SetDefault(cfg.UI.Language)
+	d.setStatus(func() { d.st.theme, d.st.lang = cfg.UI.Theme, cfg.UI.Language })
+	d.relabelTray()
 	if old == nil || old.UI != cfg.UI {
 		d.configureUI(cfg.UI)
 	}
@@ -464,7 +468,7 @@ func (d *Daemon) onAppExit(err error) {
 	d.retry = time.NewTimer(d.retryDelay)
 	d.setStatus(func() {
 		d.st.state = "retrying"
-		d.st.err = fmt.Sprintf("%v（%s 后重试）", err, d.retryDelay)
+		d.st.err = i18n.M("%s（%s 后重试）", err, d.retryDelay)
 	})
 	d.refreshTray()
 }
@@ -525,15 +529,16 @@ func (d *Daemon) setStatus(fn func()) {
 	d.mu.Unlock()
 }
 
-func (d *Daemon) setNote(key, text string) {
+func (d *Daemon) setNote(key string, msg i18n.Msg) {
 	d.setStatus(func() {
-		if text == "" {
+		if msg.Empty() {
 			delete(d.st.notes, key)
 		} else {
-			d.st.notes[key] = text
+			d.st.notes[key] = msg
 		}
 	})
 }
+
 
 // setUIServer sets the settings server (Run goroutine) and its mirror.
 func (d *Daemon) setUIServer(srv *ui.Server) {
@@ -606,8 +611,8 @@ func (d *Daemon) Reload() {
 	}
 }
 
-// Status implements ui.Backend.
-func (d *Daemon) Status() ui.Status {
+// Status implements ui.Backend; messages are rendered in lang.
+func (d *Daemon) Status(lang string) ui.Status {
 	a := d.curApp.Load()
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -618,7 +623,7 @@ func (d *Daemon) Status() ui.Status {
 	}
 	sort.Strings(keys)
 	for _, k := range keys {
-		notes = append(notes, d.st.notes[k])
+		notes = append(notes, d.st.notes[k].In(lang))
 	}
 	return ui.Status{
 		Version:        d.opts.Build.Version,
@@ -626,7 +631,8 @@ func (d *Daemon) Status() ui.Status {
 		BuildDate:      d.opts.Build.Date,
 		ConfigPath:     d.opts.ConfigPath,
 		State:          d.st.state,
-		Error:          d.st.err,
+		Error:          d.st.err.In(lang),
+		Language:       d.st.lang,
 		Playing:        a != nil && a.Playing(),
 		PendingReload:  d.st.pendingReload,
 		PendingRestart: d.st.pendingRestart,

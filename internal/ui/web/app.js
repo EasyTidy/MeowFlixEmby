@@ -2,60 +2,62 @@
 
 // Field schema. type: text | password | number | bool | select | lines | maps | bypath | exe
 const SECTIONS = [
-  { title: "媒体服务器", fields: [
-    { path: "server.type", label: "类型", type: "select", options: ["emby", "jellyfin"] },
-    { path: "server.address", label: "服务器地址", type: "text", hint: "必须以 http:// 或 https:// 开头" },
-    { path: "server.username", label: "用户名", type: "text" },
-    { path: "server.password", label: "密码", type: "password" },
-    { path: "server.api_key", label: "API Key", type: "password", hint: "可选。只填 API Key 时无法作为投放目标，建议用用户名+密码" },
-    { path: "server.device_name", label: "设备名", type: "text", hint: "在网页「播放到」列表中显示的名字" },
-    { path: "server.skip_tls_verify", label: "跳过证书校验", type: "bool", hint: "仅自签名证书时开启" },
+  { title: t("媒体服务器"), fields: [
+    { path: "server.type", label: t("类型"), type: "select", options: ["emby", "jellyfin"] },
+    { path: "server.address", label: t("服务器地址"), type: "text", hint: t("必须以 http:// 或 https:// 开头") },
+    { path: "server.username", label: t("用户名"), type: "text" },
+    { path: "server.password", label: t("密码"), type: "password" },
+    { path: "server.api_key", label: "API Key", type: "password", hint: t("可选。只填 API Key 时无法作为投放目标，建议用用户名+密码") },
+    { path: "server.device_name", label: t("设备名"), type: "text", hint: t("在网页「播放到」列表中显示的名字") },
+    { path: "server.skip_tls_verify", label: t("跳过证书校验"), type: "bool", hint: t("仅自签名证书时开启") },
   ]},
-  { title: "播放器", fields: [
-    { path: "players.default", label: "默认播放器", type: "select", options: ["mpv", "vlc", "mpc-hc", "potplayer", "generic"],
-      hint: "mpv 支持全部遥控；vlc / mpc-hc 支持大部分；potplayer / generic 仅启动+停止" },
-    { path: "players.fullscreen", label: "全屏启动", type: "bool" },
-    { path: "players.exe", label: "可执行文件路径", type: "exe", keys: ["mpv", "vlc", "mpc-hc", "potplayer", "generic"] },
-    { path: "players.by_path", label: "按路径选择播放器", type: "bypath", hint: "媒体路径包含任一关键字时使用指定播放器，关键字用逗号分隔" },
+  { title: t("播放器"), fields: [
+    { path: "players.default", label: t("默认播放器"), type: "select", options: ["mpv", "vlc", "mpc-hc", "potplayer", "generic"],
+      hint: t("mpv 支持全部遥控；vlc / mpc-hc 支持大部分；potplayer / generic 仅启动+停止") },
+    { path: "players.fullscreen", label: t("全屏启动"), type: "bool" },
+    { path: "players.exe", label: t("可执行文件路径"), type: "exe", keys: ["mpv", "vlc", "mpc-hc", "potplayer", "generic"] },
+    { path: "players.by_path", label: t("按路径选择播放器"), type: "bypath", hint: t("媒体路径包含任一关键字时使用指定播放器，关键字用逗号分隔") },
   ]},
-  { title: "播放策略", fields: [
-    { path: "playback.path_maps", label: "路径映射", type: "maps", src: "服务器路径前缀", dst: "本地路径前缀", hint: "NAS 已挂载到本机时，把服务器路径换成本地路径直接读盘" },
-    { path: "playback.path_check", label: "校验本地文件存在", type: "bool" },
-    { path: "playback.force_disk_prefixes", label: "强制本地磁盘前缀", type: "lines", hint: "每行一个" },
-    { path: "playback.direct_url_hosts", label: "直连 URL 域名", type: "lines", hint: "strm/http 源命中这些关键字时，播放器直连该 URL。每行一个" },
-    { path: "playback.one_instance", label: "播放器单实例", type: "bool" },
+  { title: t("播放策略"), fields: [
+    { path: "playback.path_maps", label: t("路径映射"), type: "maps", src: t("服务器路径前缀"), dst: t("本地路径前缀"), hint: t("NAS 已挂载到本机时，把服务器路径换成本地路径直接读盘") },
+    { path: "playback.path_check", label: t("校验本地文件存在"), type: "bool" },
+    { path: "playback.force_disk_prefixes", label: t("强制本地磁盘前缀"), type: "lines", hint: t("每行一个") },
+    { path: "playback.direct_url_hosts", label: t("直连 URL 域名"), type: "lines", hint: t("strm/http 源命中这些关键字时，播放器直连该 URL。每行一个") },
+    { path: "playback.one_instance", label: t("播放器单实例"), type: "bool" },
   ]},
-  { title: "openlist 网盘直连", fields: [
-    { path: "openlist.host", label: "openlist 地址", type: "text", hint: "留空关闭。例：http://192.168.31.10:5255" },
+  { title: t("openlist 网盘直连"), fields: [
+    { path: "openlist.host", label: t("openlist 地址"), type: "text", hint: t("留空关闭。例：http://192.168.31.10:5255") },
     { path: "openlist.token", label: "Token", type: "password" },
-    { path: "openlist.path_maps", label: "路径映射", type: "maps", src: "服务器路径前缀", dst: "openlist 路径前缀（可空）", allowEmptyDst: true },
+    { path: "openlist.path_maps", label: t("路径映射"), type: "maps", src: t("服务器路径前缀"), dst: t("openlist 路径前缀（可空）"), allowEmptyDst: true },
   ]},
-  { title: "字幕与版本偏好", fields: [
-    { path: "subtitle.priority", label: "字幕关键字优先级", type: "lines", hint: "越靠前越优先，每行一个" },
-    { path: "version.prefer", label: "多版本关键字优先级", type: "lines", hint: "越靠前越优先，每行一个" },
+  { title: t("字幕与版本偏好"), fields: [
+    { path: "subtitle.priority", label: t("字幕关键字优先级"), type: "lines", hint: t("越靠前越优先，每行一个") },
+    { path: "version.prefer", label: t("多版本关键字优先级"), type: "lines", hint: t("越靠前越优先，每行一个") },
   ]},
-  { title: "界面与托盘", fields: [
-    { path: "ui.theme", label: "界面风格", type: "select", options: ["auto", "light", "dark"],
-      labels: { auto: "跟随系统", light: "明亮", dark: "暗色" }, hint: "右上角 ◐ 按钮可在本窗口临时切换" },
-    { path: "tray.enabled", label: "显示托盘图标", type: "bool", hint: "仅 Windows。以服务方式运行时不显示" },
-    { path: "tray.icon", label: "图标样式", type: "icon", hint: "托盘图标和本页图标，保存后立即切换",
-      options: [["classic", "经典"], ["screen", "屏幕猫"], ["line", "线条"], ["night", "夜猫"]] },
-    { path: "ui.enabled", label: "启用设置页", type: "bool", hint: "关闭后只能编辑配置文件来修改设置" },
-    { path: "ui.listen", label: "设置页监听地址", type: "text", hint: "只能是本机回环地址，如 127.0.0.1:18096" },
+  { title: t("界面与托盘"), fields: [
+    { path: "ui.language", label: t("界面语言"), type: "select", options: ["auto", "zh", "en"],
+      labels: { auto: t("跟随系统"), zh: "中文", en: "English" }, hint: t("右上角 文/A 按钮可在本窗口临时切换") },
+    { path: "ui.theme", label: t("界面风格"), type: "select", options: ["auto", "light", "dark"],
+      labels: { auto: t("跟随系统"), light: t("明亮"), dark: t("暗色") }, hint: t("右上角 ◐ 按钮可在本窗口临时切换") },
+    { path: "tray.enabled", label: t("显示托盘图标"), type: "bool", hint: t("仅 Windows。以服务方式运行时不显示") },
+    { path: "tray.icon", label: t("图标样式"), type: "icon", hint: t("托盘图标和本页图标，保存后立即切换"),
+      options: [["classic", t("经典")], ["screen", t("屏幕猫")], ["line", t("线条")], ["night", t("夜猫")]] },
+    { path: "ui.enabled", label: t("启用设置页"), type: "bool", hint: t("关闭后只能编辑配置文件来修改设置") },
+    { path: "ui.listen", label: t("设置页监听地址"), type: "text", hint: t("只能是本机回环地址，如 127.0.0.1:18096") },
   ]},
-  { title: "自动更新", fields: [
-    { path: "update.enabled", label: "定期检查更新", type: "bool" },
-    { path: "update.auto_install", label: "自动安装", type: "bool", hint: "发现新版本后自动下载安装，空闲时重启" },
-    { path: "update.interval_hours", label: "检查间隔（小时）", type: "number", min: 1 },
-    { path: "update.prerelease", label: "包含预发布版本", type: "bool" },
-    { path: "update.mirror", label: "下载镜像", type: "text",
-      hint: "GitHub 加速前缀，如 https://ghfast.top/ ；也可用含 {url} 的模板。留空直连 GitHub。下载内容始终校验 SHA256" },
-    { path: "update.repo", label: "仓库", type: "text", hint: "owner/name" },
-    { path: "update.api_base", label: "API 地址", type: "text", hint: "默认 https://api.github.com ，可换成兼容的代理" },
+  { title: t("自动更新"), fields: [
+    { path: "update.enabled", label: t("定期检查更新"), type: "bool" },
+    { path: "update.auto_install", label: t("自动安装"), type: "bool", hint: t("发现新版本后自动下载安装，空闲时重启") },
+    { path: "update.interval_hours", label: t("检查间隔（小时）"), type: "number", min: 1 },
+    { path: "update.prerelease", label: t("包含预发布版本"), type: "bool" },
+    { path: "update.mirror", label: t("下载镜像"), type: "text",
+      hint: t("GitHub 加速前缀，如 https://ghfast.top/ ；也可用含 {url} 的模板。留空直连 GitHub。下载内容始终校验 SHA256") },
+    { path: "update.repo", label: t("仓库"), type: "text", hint: "owner/name" },
+    { path: "update.api_base", label: t("API 地址"), type: "text", hint: t("默认 https://api.github.com ，可换成兼容的代理") },
   ]},
-  { title: "日志", fields: [
-    { path: "log.level", label: "级别", type: "select", options: ["debug", "info", "warn", "error"] },
-    { path: "log.file", label: "日志文件", type: "text", hint: "留空输出到控制台" },
+  { title: t("日志"), fields: [
+    { path: "log.level", label: t("级别"), type: "select", options: ["debug", "info", "warn", "error"] },
+    { path: "log.file", label: t("日志文件"), type: "text", hint: t("留空输出到控制台") },
   ]},
 ];
 
@@ -84,15 +86,17 @@ function el(tag, attrs = {}, ...children) {
 }
 
 async function api(method, url, body) {
-  const opts = { method, headers: {} };
+  const opts = { method, headers: { "X-MeowFlix-Lang": window.meowLang.current } };
   if (body !== undefined) {
     opts.headers["Content-Type"] = "application/json";
     opts.body = JSON.stringify(body);
   }
   const res = await fetch(url, opts);
   if (res.status === 401) {
-    location.reload(); // session expired: show the "open from the program" page
-    throw new Error("会话已过期");
+    // Session gone (the daemon restarted): our own window logs in again,
+    // a browser shows the "open from the program" page.
+    if (!window.meowTheme?.relogin()) location.reload();
+    throw new Error(t("会话已过期"));
   }
   const text = await res.text();
   let data;
@@ -108,11 +112,11 @@ function rowsEditor(container, rows, makeRow) {
   const add = (r) => {
     const parts = makeRow(r);
     const row = el("div", { class: "rowitem" }, ...parts,
-      el("button", { type: "button", class: "small", title: "删除", onclick: () => row.remove() }, "✕"));
+      el("button", { type: "button", class: "small", title: t("删除"), onclick: () => row.remove() }, "✕"));
     list.append(row);
   };
   (rows || []).forEach(add);
-  container.append(list, el("button", { type: "button", class: "small", onclick: () => add(null) }, "+ 添加"));
+  container.append(list, el("button", { type: "button", class: "small", onclick: () => add(null) }, t("+ 添加")));
   return list;
 }
 
@@ -135,7 +139,7 @@ function renderField(f, cfg) {
       const input = el("input", { id, type: "password", value: val ?? "" });
       const toggle = el("button", { type: "button", class: "small", onclick: () => {
         input.type = input.type === "password" ? "text" : "password";
-      } }, "显示");
+      } }, t("显示"));
       box.append(el("div", { class: "pw" }, input, toggle));
       read = () => input.value;
       break;
@@ -203,7 +207,7 @@ function renderField(f, cfg) {
       const keys = [...f.keys, ...Object.keys(exe).filter((k) => !f.keys.includes(k))];
       const inputs = {};
       for (const k of keys) {
-        inputs[k] = el("input", { type: "text", value: exe[k] ?? "", placeholder: "完整路径，例如 C:\\Green\\mpv\\mpv.exe" });
+        inputs[k] = el("input", { type: "text", value: exe[k] ?? "", placeholder: t("完整路径，例如 C:\\Green\\mpv\\mpv.exe") });
         box.append(el("div", { class: "rowitem" }, el("span", { class: "muted" }, k), inputs[k]));
       }
       read = () => {
@@ -217,7 +221,7 @@ function renderField(f, cfg) {
   wrap.append(box);
   if (f.hint) wrap.append(el("div", { class: "hint" }, f.hint));
   if (envKeys.includes(f.path)) {
-    wrap.append(el("div", { class: "env" }, "当前由环境变量覆盖；这里保存的是配置文件中的值"));
+    wrap.append(el("div", { class: "env" }, t("当前由环境变量覆盖；这里保存的是配置文件中的值")));
   }
   return { path: f.path, read, node: wrap };
 }
@@ -249,15 +253,15 @@ function collect() {
 // ---- status -----------------------------------------------------------------
 
 const STATE_TEXT = {
-  starting: "启动中", running: "运行中", retrying: "连接失败，稍后重试",
-  config_error: "配置有误", stopped: "已停止",
+  starting: t("启动中"), running: t("运行中"), retrying: t("连接失败，稍后重试"),
+  config_error: t("配置有误"), stopped: t("已停止"),
 };
 
 function renderStatus(s) {
   envKeys = s.env_overrides || [];
   const badge = $("#state");
   badge.className = "badge " + s.state;
-  badge.textContent = (STATE_TEXT[s.state] || s.state) + (s.playing ? " · 播放中" : "");
+  badge.textContent = (STATE_TEXT[s.state] || s.state) + (s.playing ? t(" · 播放中") : "");
   $("#version").textContent = s.version + (s.commit && s.commit !== "none" ? ` (${s.commit})` : "");
   $("#cfg-path").textContent = s.config_path;
   if (s.icon) {
@@ -272,11 +276,13 @@ function renderStatus(s) {
   msg.className = s.error ? "err" : "";
   msg.textContent = s.error || "";
   const notes = [...(s.notes || [])];
-  if (s.pending_reload) notes.push("配置已更新，将在当前播放结束后生效。");
-  if (s.pending_restart) notes.push("新版本已安装，将在当前播放结束后重启。");
+  if (s.pending_reload) notes.push(t("配置已更新，将在当前播放结束后生效。"));
+  if (s.pending_restart) notes.push(t("新版本已安装，将在当前播放结束后重启。"));
   $("#status-notes").replaceChildren(...notes.map((n) => el("li", {}, n)));
   renderUpdate(s);
+  window.meowLang.setConfigured(s.language);
   window.meowTheme?.setConfigured(s.theme);
+  window.meowTheme?.setIcon(s.icon);
   window.onStatus?.(s);
 }
 
@@ -291,18 +297,18 @@ function renderUpdate(s) {
   notes.hidden = true;
   info.className = "muted";
   if (s.updating) {
-    info.textContent = "正在下载并安装更新…";
+    info.textContent = t("正在下载并安装更新…");
   } else if (s.update_error) {
     info.className = "err";
-    info.textContent = "检查/安装更新失败：" + s.update_error;
+    info.textContent = t("检查/安装更新失败：") + s.update_error;
   } else if (!u) {
-    info.textContent = "尚未检查。";
+    info.textContent = t("尚未检查。");
   } else if (u.available) {
     info.className = "";
-    info.textContent = `发现新版本 ${u.latest}（当前 ${u.current}）` + (u.reason ? `。${u.reason}` : "");
+    info.textContent = t("发现新版本 {0}（当前 {1}）", u.latest, u.current) + (u.reason ? t("。") + u.reason : "");
     install.hidden = !u.installable || s.pending_restart;
   } else {
-    info.textContent = `已是最新版本（${u.current}，最新发布 ${u.latest}）` + (u.reason ? `。${u.reason}` : "");
+    info.textContent = t("已是最新版本（{0}，最新发布 {1}）", u.current, u.latest) + (u.reason ? t("。") + u.reason : "");
   }
   if (u?.page_url) {
     link.href = u.page_url;
@@ -319,7 +325,7 @@ async function refreshStatus() {
     renderStatus(await api("GET", "api/status"));
   } catch (e) {
     $("#state").className = "badge stopped";
-    $("#state").textContent = "无法连接";
+    $("#state").textContent = t("无法连接");
   }
 }
 
@@ -329,10 +335,10 @@ async function loadConfig() {
   const pe = $("#parse-error");
   pe.hidden = !doc.parse_error;
   pe.textContent = doc.parse_error
-    ? "配置文件无法解析，表单显示的是默认值。请在「YAML 编辑」中修正：\n" + doc.parse_error : "";
+    ? t("配置文件无法解析，表单显示的是默认值。请在「YAML 编辑」中修正：\n") + doc.parse_error : "";
   if (!doc.exists) {
     pe.hidden = false;
-    pe.textContent = "还没有配置文件。填写下面的设置并保存即可创建。";
+    pe.textContent = t("还没有配置文件。填写下面的设置并保存即可创建。");
   }
   renderForm(loaded);
 }
@@ -370,9 +376,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         renderStatus(s);
         await loadConfig();
         window.meowTheme?.clearOverride();
-        flash($("#save-msg"), "已保存。", true);
+        window.meowLang.clearOverride();
+        flash($("#save-msg"), t("已保存。"), true);
       } catch (e) {
-        flash($("#save-msg"), "保存失败：" + e.message, false);
+        flash($("#save-msg"), t("保存失败：") + e.message, false);
       }
     });
   });
@@ -382,9 +389,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("#btn-yaml-save").addEventListener("click", (ev) => busy(ev.target, async () => {
     try {
       renderStatus(await api("PUT", "api/config/raw", { yaml: $("#yaml-text").value }));
-      flash($("#yaml-msg"), "已保存。", true);
+      flash($("#yaml-msg"), t("已保存。"), true);
     } catch (e) {
-      flash($("#yaml-msg"), "保存失败：" + e.message, false);
+      flash($("#yaml-msg"), t("保存失败：") + e.message, false);
     }
   }));
 
@@ -392,7 +399,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     try { renderStatus(await api("POST", "api/update/check", {})); } catch { await refreshStatus(); }
   }));
   $("#btn-install").addEventListener("click", (ev) => {
-    if (!confirm("下载并安装新版本？安装后程序会自动重启（正在播放时会等播放结束）。")) return;
+    if (!confirm(t("下载并安装新版本？安装后程序会自动重启（正在播放时会等播放结束）。"))) return;
     busy(ev.target, async () => {
       const poll = setInterval(refreshStatus, 1500);
       try { renderStatus(await api("POST", "api/update/install", {})); } catch { await refreshStatus(); }
@@ -401,6 +408,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   $("#theme-toggle").addEventListener("click", () => window.meowTheme.toggle());
+  $("#lang-toggle").addEventListener("click", () => window.meowLang.toggle());
+  // In our own window, links that would open a new window go to the
+  // default browser instead.
+  document.addEventListener("click", (ev) => {
+    const a = ev.target.closest?.("a[target=_blank]");
+    if (a && typeof window.meowOpenExternal === "function") {
+      ev.preventDefault();
+      window.meowOpenExternal(a.href);
+    }
+  });
   await refreshStatus();
   await loadConfig();
   await loadInstall();
@@ -410,7 +427,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 // ---- start methods (Windows) ------------------------------------------------
 
 const SERVICE_STATE = {
-  running: "运行中", stopped: "已停止", "start-pending": "正在启动", "stop-pending": "正在停止",
+  running: t("运行中"), stopped: t("已停止"), "start-pending": t("正在启动"), "stop-pending": t("正在停止"),
 };
 
 async function loadInstall() {
@@ -424,8 +441,8 @@ function renderInstall(st) {
   card.hidden = !st.supported;
   if (!st.supported) return;
   $("#install-current").textContent = st.running_as_service
-    ? "当前以 Windows 服务运行（开机即运行，无需登录；服务模式下没有托盘图标）。"
-    : "当前以普通进程运行（双击 meowflix.exe / 2-启动.bat 前台运行，或开机自启在后台运行）。开机自启与 Windows 服务二选一。";
+    ? t("当前以 Windows 服务运行（开机即运行，无需登录；服务模式下没有托盘图标）。")
+    : t("当前以普通进程运行（双击 meowflix.exe / 2-启动.bat 前台运行，或开机自启在后台运行）。开机自启与 Windows 服务二选一。");
 
   const row = (title, state, desc, buttons) => el("div", { class: "install-row" },
     el("div", {}, el("b", {}, title), " ", el("span", { class: "pill" }, state), el("div", { class: "muted small" }, desc)),
@@ -437,34 +454,34 @@ function renderInstall(st) {
 
   const a = st.autostart, sv = st.service, sc = st.shortcut;
   const rows = [];
-  rows.push(row("开机自启",
-    a.installed ? (a.points_here ? "已开启" : "已开启（指向其他位置）") : "未开启",
-    "登录 Windows 后自动在后台运行，不显示控制台窗口。无需管理员权限。",
+  rows.push(row(t("开机自启"),
+    a.installed ? (a.points_here ? t("已开启") : t("已开启（指向其他位置）")) : t("未开启"),
+    t("登录 Windows 后自动在后台运行，不显示控制台窗口。无需管理员权限。"),
     a.installed
-      ? [btn("关闭", "autostart-uninstall", { disabled: st.running_as_service,
-          confirm: a.points_here ? "" : "这条开机自启指向另一处安装：\n" + a.command + "\n确定移除？" })]
-      : [btn("开启", "autostart-install", { primary: true, disabled: st.running_as_service || sv.installed,
-          title: sv.installed ? "已安装 Windows 服务，二者择一" : "" })]));
+      ? [btn(t("关闭"), "autostart-uninstall", { disabled: st.running_as_service,
+          confirm: a.points_here ? "" : t("这条开机自启指向另一处安装：\n") + a.command + t("\n确定移除？") })]
+      : [btn(t("开启"), "autostart-install", { primary: true, disabled: st.running_as_service || sv.installed,
+          title: sv.installed ? t("已安装 Windows 服务，二者择一") : "" })]));
   const svcButtons = [];
   if (!sv.installed) {
-    svcButtons.push(btn("安装并启动", "service-install", { primary: true, disabled: st.running_as_service,
-      confirm: "将弹出管理员权限确认。安装后服务会接替当前进程运行，设置页会自动重新打开。继续？" }));
+    svcButtons.push(btn(t("安装并启动"), "service-install", { primary: true, disabled: st.running_as_service,
+      confirm: t("将弹出管理员权限确认。安装后服务会接替当前进程运行，设置页会自动重新打开。继续？") }));
   } else {
     if (sv.state === "running") {
-      svcButtons.push(btn("停止", "service-stop", { confirm: "停止 Windows 服务？" }));
+      svcButtons.push(btn(t("停止"), "service-stop", { confirm: t("停止 Windows 服务？") }));
     } else if (!st.running_as_service) {
-      svcButtons.push(btn("启动", "service-start", { primary: true, confirm: "将弹出管理员权限确认，服务会接替当前进程运行。继续？" }));
+      svcButtons.push(btn(t("启动"), "service-start", { primary: true, confirm: t("将弹出管理员权限确认，服务会接替当前进程运行。继续？") }));
     }
-    svcButtons.push(btn("卸载", "service-uninstall", { confirm: "卸载 Windows 服务？" + (st.running_as_service ? "MeowFlixEmby 会随之停止。" : "") }));
+    svcButtons.push(btn(t("卸载"), "service-uninstall", { confirm: t("卸载 Windows 服务？") + (st.running_as_service ? t("MeowFlixEmby 会随之停止。") : "") }));
   }
-  rows.push(row("Windows 服务",
-    sv.installed ? (SERVICE_STATE[sv.state] || sv.state) + (sv.points_here ? "" : "（指向其他位置）") : "未安装",
-    "开机即运行，无需登录；适合常开的电脑。安装/启动/卸载需要管理员权限（会弹出 UAC 确认）。",
+  rows.push(row(t("Windows 服务"),
+    sv.installed ? (SERVICE_STATE[sv.state] || sv.state) + (sv.points_here ? "" : t("（指向其他位置）")) : t("未安装"),
+    t("开机即运行，无需登录；适合常开的电脑。安装/启动/卸载需要管理员权限（会弹出 UAC 确认）。"),
     svcButtons));
-  rows.push(row("桌面快捷方式",
-    sc.exists ? "已创建" : "未创建",
-    "双击快捷方式打开本页；MeowFlixEmby 未运行时会先启动。" + (st.running_as_service ? "（服务模式下创建在公共桌面）" : ""),
-    sc.exists ? [btn("删除", "shortcut-remove")] : [btn("创建", "shortcut-create", { primary: true })]));
+  rows.push(row(t("桌面快捷方式"),
+    sc.exists ? t("已创建") : t("未创建"),
+    t("双击快捷方式打开本页；MeowFlixEmby 未运行时会先启动。") + (st.running_as_service ? t("（服务模式下创建在公共桌面）") : ""),
+    sc.exists ? [btn(t("删除"), "shortcut-remove")] : [btn(t("创建"), "shortcut-create", { primary: true })]));
   $("#install-rows").replaceChildren(...rows);
 }
 
@@ -486,6 +503,6 @@ async function loadYAML() {
   try {
     $("#yaml-text").value = (await api("GET", "api/config/raw")).yaml;
   } catch (e) {
-    flash($("#yaml-msg"), "读取失败：" + e.message, false);
+    flash($("#yaml-msg"), t("读取失败：") + e.message, false);
   }
 }

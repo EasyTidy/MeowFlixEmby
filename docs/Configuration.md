@@ -152,6 +152,7 @@ ui:
   enabled: true
   listen: 127.0.0.1:18096      # loopback addresses only
   theme: auto                  # auto (follow the system) | light | dark
+  language: auto               # auto (follow the system) | zh | en
 ```
 
 The settings page has two entry points:
@@ -174,8 +175,16 @@ edit the raw file.
 The page has a light and a dark theme, set by `ui.theme` (default: follow the system) or
 under "界面与托盘"; the ◐ button at the top right switches it for the current window.
 
-The page opens in a standalone Edge (or Chrome) app window without an address bar; if
-neither browser is found it falls back to the default browser.
+The language is set by `ui.language` (default: follow the system), Chinese or English, and
+applies to the settings page, the library and the tray menu; the 文/A button at the top right
+switches it for the current window. Titles, overviews and other library data come from the
+media server and are shown as they are.
+
+The page opens in MeowFlixEmby's own window (WebView2, the Edge engine built into Windows):
+no address bar, and the title bar color, title and icon follow the page's light/dark theme
+and icon style (Windows 11 recolors the title bar; Windows 10 switches light/dark only).
+Only one window is open at a time; opening it again focuses it. Without the WebView2 runtime
+it falls back to an Edge / Chrome app window, then to the default browser.
 
 ### Library: Home, Movies, TV
 

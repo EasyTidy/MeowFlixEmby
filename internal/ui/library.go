@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/EasyTidy/MeowFlixEmby/internal/i18n"
 	"github.com/EasyTidy/MeowFlixEmby/internal/install"
 	"github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"
 	"github.com/EasyTidy/MeowFlixEmby/pkg/playback"
@@ -26,7 +27,7 @@ type Player interface {
 }
 
 // errNotConnected is shown while the cast session is not authenticated.
-var errNotConnected = errors.New("尚未连接到媒体服务器（检查服务器设置，或稍后重试）")
+var errNotConnected = i18n.Errorf("尚未连接到媒体服务器（检查服务器设置，或稍后重试）")
 
 func (h *handler) library() (mediaserver.Browser, error) {
 	if b := h.b.Library(); b != nil {
@@ -65,21 +66,22 @@ type homeDoc struct {
 func (h *handler) libHome(w http.ResponseWriter, r *http.Request) {
 	lib, err := h.library()
 	if err != nil {
-		writeErr(w, http.StatusServiceUnavailable, err)
+		writeErr(w, r, http.StatusServiceUnavailable, err)
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
 	defer cancel()
 	views, err := lib.Views(ctx)
 	if err != nil {
-		writeErr(w, http.StatusBadGateway, err)
+		writeErr(w, r, http.StatusBadGateway, err)
 		return
 	}
-	rows := []homeRow{{ID: "resume", Title: "继续观看", Kind: "resume"}, {ID: "nextup", Title: "接下来", Kind: "nextup"}}
+	lang := reqLang(r)
+	rows := []homeRow{{ID: "resume", Title: i18n.T(lang, "继续观看"), Kind: "resume"}, {ID: "nextup", Title: i18n.T(lang, "接下来"), Kind: "nextup"}}
 	for i := range views {
 		v := &views[i]
 		if v.CollectionType == "movies" || v.CollectionType == "tvshows" {
-			rows = append(rows, homeRow{ID: "latest-" + v.ID, Title: "最新 · " + v.Name, Kind: "latest", View: v})
+			rows = append(rows, homeRow{ID: "latest-" + v.ID, Title: i18n.T(lang, "最新 · %s", v.Name), Kind: "latest", View: v})
 		}
 	}
 	var wg sync.WaitGroup
@@ -119,7 +121,7 @@ var allowedSort = map[string]bool{"SortName": true, "DateCreated": true, "Produc
 func (h *handler) libItems(w http.ResponseWriter, r *http.Request) {
 	lib, err := h.library()
 	if err != nil {
-		writeErr(w, http.StatusServiceUnavailable, err)
+		writeErr(w, r, http.StatusServiceUnavailable, err)
 		return
 	}
 	q := r.URL.Query()
@@ -138,16 +140,16 @@ func (h *handler) libItems(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if iq.SortBy != "" && !allowedSort[iq.SortBy] {
-		writeErr(w, http.StatusBadRequest, fmt.Errorf("unsupported sort %q", iq.SortBy))
+		writeErr(w, r, http.StatusBadRequest, fmt.Errorf("unsupported sort %q", iq.SortBy))
 		return
 	}
 	if iq.SortOrder != "" && iq.SortOrder != "Ascending" && iq.SortOrder != "Descending" {
-		writeErr(w, http.StatusBadRequest, fmt.Errorf("unsupported order %q", iq.SortOrder))
+		writeErr(w, r, http.StatusBadRequest, fmt.Errorf("unsupported order %q", iq.SortOrder))
 		return
 	}
 	page, err := lib.Items(r.Context(), iq)
 	if err != nil {
-		writeErr(w, http.StatusBadGateway, err)
+		writeErr(w, r, http.StatusBadGateway, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, page)
@@ -164,12 +166,12 @@ type itemDoc struct {
 func (h *handler) libItem(w http.ResponseWriter, r *http.Request) {
 	lib, err := h.library()
 	if err != nil {
-		writeErr(w, http.StatusServiceUnavailable, err)
+		writeErr(w, r, http.StatusServiceUnavailable, err)
 		return
 	}
 	item, err := lib.Item(r.Context(), r.PathValue("id"))
 	if err != nil {
-		writeErr(w, http.StatusBadGateway, err)
+		writeErr(w, r, http.StatusBadGateway, err)
 		return
 	}
 	doc := itemDoc{Item: item}
@@ -184,7 +186,7 @@ func (h *handler) libItem(w http.ResponseWriter, r *http.Request) {
 		doc.Episodes, err = lib.Episodes(r.Context(), item.SeriesID, item.ID)
 	}
 	if err != nil {
-		writeErr(w, http.StatusBadGateway, err)
+		writeErr(w, r, http.StatusBadGateway, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, doc)
@@ -203,12 +205,12 @@ func pickSeason(seasons []mediaserver.LibraryItem) string {
 func (h *handler) libEpisodes(w http.ResponseWriter, r *http.Request) {
 	lib, err := h.library()
 	if err != nil {
-		writeErr(w, http.StatusServiceUnavailable, err)
+		writeErr(w, r, http.StatusServiceUnavailable, err)
 		return
 	}
 	eps, err := lib.Episodes(r.Context(), r.PathValue("series"), r.URL.Query().Get("season"))
 	if err != nil {
-		writeErr(w, http.StatusBadGateway, err)
+		writeErr(w, r, http.StatusBadGateway, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"episodes": eps})
@@ -257,18 +259,18 @@ type playReq struct {
 func (h *handler) play(w http.ResponseWriter, r *http.Request) {
 	var req playReq
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.ItemID == "" {
-		writeErr(w, http.StatusBadRequest, errors.New("item_id is required"))
+		writeErr(w, r, http.StatusBadRequest, errors.New("item_id is required"))
 		return
 	}
 	lib, err := h.library()
 	if err != nil {
-		writeErr(w, http.StatusServiceUnavailable, err)
+		writeErr(w, r, http.StatusServiceUnavailable, err)
 		return
 	}
 	ctx := r.Context()
 	item, err := lib.Item(ctx, req.ItemID)
 	if err != nil {
-		writeErr(w, http.StatusBadGateway, err)
+		writeErr(w, r, http.StatusBadGateway, err)
 		return
 	}
 	ids, start, ticks := []string{item.ID}, 0, item.PositionTicks
@@ -282,7 +284,7 @@ func (h *handler) play(w http.ResponseWriter, r *http.Request) {
 		eps, err = lib.Episodes(ctx, item.ID, "")
 	}
 	if err != nil {
-		writeErr(w, http.StatusBadGateway, err)
+		writeErr(w, r, http.StatusBadGateway, err)
 		return
 	}
 	if len(eps) > 0 {
@@ -299,18 +301,18 @@ func (h *handler) play(w http.ResponseWriter, r *http.Request) {
 			ticks = eps[start].PositionTicks
 		}
 	} else if item.Type == "Series" || item.Type == "Season" {
-		writeErr(w, http.StatusNotFound, errors.New("没有可播放的剧集"))
+		writeErr(w, r, http.StatusNotFound, errors.New(i18n.T(reqLang(r), "没有可播放的剧集")))
 		return
 	}
 	if req.FromStart {
 		ticks = 0
 	}
 	if err := h.b.Player().Play(ids, start, ticks); err != nil {
-		writeErr(w, http.StatusServiceUnavailable, err)
+		writeErr(w, r, http.StatusServiceUnavailable, err)
 		return
 	}
 	h.log.Info("local play from library", "item", item.ID, "queue", len(ids), "start", start)
-	writeJSON(w, http.StatusOK, h.b.Status())
+	writeJSON(w, http.StatusOK, h.b.Status(reqLang(r)))
 }
 
 func firstUnwatched(eps []mediaserver.LibraryItem) int {
@@ -341,14 +343,14 @@ func (h *handler) playstate(w http.ResponseWriter, r *http.Request) {
 	_ = json.NewDecoder(r.Body).Decode(&req)
 	cmd, ok := allowedPlaystate[req.Command]
 	if !ok {
-		writeErr(w, http.StatusBadRequest, fmt.Errorf("unsupported command %q", req.Command))
+		writeErr(w, r, http.StatusBadRequest, fmt.Errorf("unsupported command %q", req.Command))
 		return
 	}
 	if err := h.b.Player().Playstate(cmd); err != nil {
-		writeErr(w, http.StatusServiceUnavailable, err)
+		writeErr(w, r, http.StatusServiceUnavailable, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, h.b.Status())
+	writeJSON(w, http.StatusOK, h.b.Status(reqLang(r)))
 }
 
 type installDoc struct {
@@ -356,7 +358,7 @@ type installDoc struct {
 	Service bool `json:"running_as_service"`
 }
 
-func (h *handler) installStatus(w http.ResponseWriter, _ *http.Request) {
+func (h *handler) installStatus(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, installDoc{Status: h.b.InstallStatus(), Service: h.b.IsService()})
 }
 
@@ -372,15 +374,15 @@ func (h *handler) installAction(w http.ResponseWriter, r *http.Request) {
 	}
 	_ = json.NewDecoder(r.Body).Decode(&req)
 	if !allowedInstall[req.Action] {
-		writeErr(w, http.StatusBadRequest, fmt.Errorf("unsupported action %q", req.Action))
+		writeErr(w, r, http.StatusBadRequest, fmt.Errorf("unsupported action %q", req.Action))
 		return
 	}
 	// A UAC prompt can wait on the user; don't tie it to the request.
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
-	msg, err := h.b.InstallAction(ctx, req.Action)
+	msg, err := h.b.InstallAction(ctx, req.Action, reqLang(r))
 	if err != nil {
-		writeErr(w, http.StatusUnprocessableEntity, err)
+		writeErr(w, r, http.StatusUnprocessableEntity, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"message": msg, "status": installDoc{Status: h.b.InstallStatus(), Service: h.b.IsService()}})

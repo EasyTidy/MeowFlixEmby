@@ -10,7 +10,7 @@
   --ok: #2e8b57;
   --warn: #c77700;
   --err: #c0392b;
-  --header-bg: rgba(255, 255, 255, .9);
+  --header-bg: #ffffff;        /* = theme-color in theme.js (window title bar) */
   --header-text: #1f1f24;
   --header-muted: rgba(0, 0, 0, .58);
   --chip: rgba(0, 0, 0, .06);
@@ -30,7 +30,7 @@
   --text: #ece9e6;
   --muted: #a19c96;
   --border: #34343c;
-  --header-bg: rgba(16, 16, 20, .9);
+  --header-bg: #18181d;
   --header-text: #fff;
   --header-muted: rgba(255, 255, 255, .7);
   --chip: rgba(255, 255, 255, .08);
@@ -50,7 +50,7 @@
     --text: #ece9e6;
     --muted: #a19c96;
     --border: #34343c;
-    --header-bg: rgba(16, 16, 20, .9);
+    --header-bg: #18181d;
     --header-text: #fff;
     --header-muted: rgba(255, 255, 255, .7);
     --chip: rgba(255, 255, 255, .08);

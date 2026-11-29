@@ -16,6 +16,8 @@
   从普通进程切换到服务时自动交接（服务等待旧进程退出），服务就绪后重新打开设置页。
 - **明亮 / 暗色风格**：新配置项 `ui.theme`（`auto` 跟随系统 / `light` / `dark`），设置页和媒体库都随之切换；
   右上角 ◐ 按钮可在当前窗口临时切换。
+- **中英文界面**：新配置项 `ui.language`（`auto` 跟随系统 / `zh` / `en`），设置页、媒体库、托盘菜单和提示信息都随之切换；右上角「文/A」按钮可在当前窗口临时切换。前端词典 `internal/ui/web/i18n.js`，后端 `internal/i18n`（测试保证每条提示都有英文）。
+- **独立窗口与标题栏**：设置页在自己的 WebView2 窗口中打开（`internal/window`，`-window` 参数），标题栏颜色、标题、图标随明亮/暗色风格和图标样式变化；只保留一个窗口。缺少 WebView2 时退回浏览器应用窗口。
 - **`-settings` 参数**：打开设置页，未运行则先启动；桌面快捷方式使用它。
 - **安装包**（`packaging/`，`release.yml` 新增三个任务）：Windows NSIS `_setup.exe`（按用户安装、免管理员）、
   Linux `.deb` / `.rpm`（nfpm）、macOS 通用 `.pkg`（pkgbuild）。本地脚本 `scripts/package.sh`。

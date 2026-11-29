@@ -22,7 +22,7 @@ type fakeBackend struct {
 	reloads atomic.Int32
 }
 
-func (f *fakeBackend) Status() Status     { return Status{State: "running"} }
+func (f *fakeBackend) Status(string) Status { return Status{State: "running"} }
 func (f *fakeBackend) ConfigPath() string { return f.path }
 func (f *fakeBackend) Reload()            { f.reloads.Add(1) }
 func (f *fakeBackend) CheckUpdate(context.Context) (*update.Result, error) {
@@ -33,7 +33,7 @@ func (f *fakeBackend) Library() mediaserver.Browser        { return nil }
 func (f *fakeBackend) Player() Player                      { return nil }
 func (f *fakeBackend) InstallStatus() install.Status       { return install.Status{} }
 func (f *fakeBackend) IsService() bool                     { return false }
-func (f *fakeBackend) InstallAction(context.Context, string) (string, error) {
+func (f *fakeBackend) InstallAction(context.Context, string, string) (string, error) {
 	return "", nil
 }
 

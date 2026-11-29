@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"fyne.io/systray"
+
+	"github.com/EasyTidy/MeowFlixEmby/internal/i18n"
 )
 
 var used atomic.Bool
@@ -20,6 +22,8 @@ type winTray struct {
 	mu      sync.Mutex
 	status  *systray.MenuItem
 	install *systray.MenuItem
+	version string                       // shown in the install item
+	labels  map[*systray.MenuItem]string // item -> Chinese label (i18n key)
 	closed  bool
 }
 
@@ -56,11 +60,14 @@ func (t *winTray) build(opts Options) {
 	t.status.Disable()
 	systray.AddSeparator()
 
+	t.labels = map[*systray.MenuItem]string{}
+	lang := i18n.Default()
 	add := func(title string, fn func()) *systray.MenuItem {
 		if fn == nil {
 			return nil
 		}
-		item := systray.AddMenuItem(title, "")
+		item := systray.AddMenuItem(i18n.T(lang, title), "")
+		t.labels[item] = title
 		go func() {
 			for range item.ClickedCh {
 				fn()
@@ -105,8 +112,24 @@ func (t *winTray) SetUpdate(version string) {
 		t.install.Hide()
 		return
 	}
-	t.install.SetTitle("安装新版本 " + version)
+	t.version = version
+	t.install.SetTitle(i18n.T(i18n.Default(), "安装新版本 %s", version))
 	t.install.Show()
+}
+
+func (t *winTray) Relabel(lang string) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.closed {
+		return
+	}
+	for item, zh := range t.labels {
+		if item == t.install && t.version != "" {
+			item.SetTitle(i18n.T(lang, "安装新版本 %s", t.version))
+			continue
+		}
+		item.SetTitle(i18n.T(lang, zh))
+	}
 }
 
 func (t *winTray) SetIcon(style string) {

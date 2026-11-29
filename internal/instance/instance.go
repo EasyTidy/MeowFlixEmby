@@ -21,6 +21,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/EasyTidy/MeowFlixEmby/internal/i18n"
 	"github.com/EasyTidy/MeowFlixEmby/internal/ui"
 )
 
@@ -109,32 +110,54 @@ func Running(cfgPath string) *Record {
 // ErrNotRunning means no daemon is running for the config file.
 var ErrNotRunning = errors.New("instance: not running")
 
-// OpenSettings opens the settings page of the daemon running for cfgPath in
-// the default browser. It returns ErrNotRunning when there is no such daemon
+// LoginLink returns a one-time settings-page login link from the daemon
+// running for cfgPath. It returns ErrNotRunning when there is no such daemon
 // (no record, or a stale one), so the caller can start one instead.
-func OpenSettings(ctx context.Context, cfgPath string) error {
+func LoginLink(ctx context.Context, cfgPath string) (string, error) {
 	rec, err := Read(cfgPath)
 	if err != nil {
-		return ErrNotRunning
+		return "", ErrNotRunning
 	}
 	if rec.PID == os.Getpid() || !Alive(rec.PID) {
-		return ErrNotRunning
+		return "", ErrNotRunning
 	}
 	if rec.URL == "" {
 		reason := rec.UIError
 		if reason == "" {
-			reason = "设置页不可用"
+			reason = i18n.T(i18n.Default(), "设置页不可用")
 		}
-		return fmt.Errorf("MeowFlix 已在运行（PID %d），但%s", rec.PID, reason)
+		return "", i18n.Errorf("MeowFlix 已在运行（PID %d），但%s", rec.PID, reason)
 	}
 	link, err := requestLogin(ctx, rec)
 	var opErr *net.OpError
 	if errors.As(err, &opErr) && opErr.Op == "dial" {
 		// Nothing listens there: the daemon crashed and its pid was reused.
-		return ErrNotRunning
+		return "", ErrNotRunning
 	}
 	if err != nil {
-		return fmt.Errorf("MeowFlix 已在运行（PID %d），但无法连接设置页：%w", rec.PID, err)
+		return "", i18n.Errorf("MeowFlix 已在运行（PID %d），但无法连接设置页：%s", rec.PID, err)
+	}
+	return link, nil
+}
+
+// OpenSettings opens the settings page of the daemon running for cfgPath:
+// in MeowFlixEmby's own window (a detached `meowflix -window` process) where
+// possible, else in a browser app window. See LoginLink for errors.
+func OpenSettings(ctx context.Context, cfgPath string) error {
+	rec := Running(cfgPath)
+	if rec == nil {
+		return ErrNotRunning
+	}
+	if rec.URL == "" {
+		_, err := LoginLink(ctx, cfgPath) // explains why there is no page
+		return err
+	}
+	if exe, err := os.Executable(); err == nil && SpawnWindow(exe, cfgPath) == nil {
+		return nil
+	}
+	link, err := LoginLink(ctx, cfgPath)
+	if err != nil {
+		return err
 	}
 	return ui.OpenApp(link)
 }

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/EasyTidy/MeowFlixEmby/internal/config"
+	"github.com/EasyTidy/MeowFlixEmby/internal/i18n"
 	"github.com/EasyTidy/MeowFlixEmby/internal/instance"
 	"github.com/EasyTidy/MeowFlixEmby/internal/tray"
 	"github.com/EasyTidy/MeowFlixEmby/internal/ui"
@@ -21,10 +22,10 @@ func (d *Daemon) configureUI(c config.UIConfig) {
 		d.uiSrv.Close()
 		d.setUIServer(nil)
 	}
-	d.setNote("ui", "")
+	d.setNote("ui", i18n.Msg{})
 	switch {
 	case !c.Enabled:
-		d.publish("设置页已关闭（配置 ui.enabled: false）")
+		d.publish(i18n.M("设置页已关闭（配置 ui.enabled: false）"))
 		return
 	case d.uiSrv != nil:
 		return
@@ -32,24 +33,24 @@ func (d *Daemon) configureUI(c config.UIConfig) {
 	srv, err := ui.Start(c.Listen, d, d.auth, d.log)
 	if err != nil {
 		d.log.Error("settings page unavailable", slog.String("err", err.Error()))
-		d.setNote("ui", "设置页启动失败："+err.Error())
-		d.publish("设置页启动失败：" + err.Error())
+		d.setNote("ui", i18n.M("设置页启动失败：%s", err))
+		d.publish(i18n.M("设置页启动失败：%s", err))
 		return
 	}
 	d.uiListen = c.Listen
 	d.setUIServer(srv)
 	d.log.Info("settings page ready; open it by double-clicking meowflix.exe or from the tray menu",
 		slog.String("listen", c.Listen))
-	d.publish("")
+	d.publish(i18n.Msg{})
 }
 
 // publish records this daemon for a double-clicked meowflix.exe to find
 // (internal/instance). uiErr explains a missing settings page. A record of
 // another live daemon on the same config is left alone.
-func (d *Daemon) publish(uiErr string) {
+func (d *Daemon) publish(uiErr i18n.Msg) {
 	rec := instance.Record{
 		PID:     os.Getpid(),
-		UIError: uiErr,
+		UIError: uiErr.In(i18n.Default()),
 		Config:  d.opts.ConfigPath,
 		Started: d.started,
 	}
@@ -74,7 +75,7 @@ func (d *Daemon) configureTray(c config.TrayConfig) {
 	}
 	if !c.Enabled {
 		d.closeTray()
-		d.setNote("tray", "")
+		d.setNote("tray", i18n.Msg{})
 		return
 	}
 	d.mu.Lock()
@@ -99,14 +100,14 @@ func (d *Daemon) configureTray(c config.TrayConfig) {
 		d.log.Debug("tray icon not supported on this platform")
 		return
 	case errors.Is(err, tray.ErrRestartRequired):
-		d.setNote("tray", "托盘图标将在程序重启后显示。")
+		d.setNote("tray", i18n.M("托盘图标将在程序重启后显示。"))
 		return
 	case err != nil:
 		d.log.Warn("tray icon unavailable", slog.String("err", err.Error()))
 		return
 	}
 	d.setStatus(func() { d.trayT = t })
-	d.setNote("tray", "")
+	d.setNote("tray", i18n.Msg{})
 	d.refreshTray()
 }
 
@@ -116,6 +117,17 @@ var trayStateText = map[string]string{
 	"retrying":     "连接失败，稍后重试",
 	"config_error": "配置有误，请打开设置",
 	"stopped":      "已停止",
+}
+
+// relabelTray re-translates the tray menu after ui.language changed.
+func (d *Daemon) relabelTray() {
+	d.mu.Lock()
+	t := d.trayT
+	d.mu.Unlock()
+	if t != nil {
+		t.Relabel(i18n.Default())
+	}
+	d.refreshTray()
 }
 
 // closeTray removes the icon, if shown.
@@ -133,17 +145,18 @@ func (d *Daemon) closeTray() {
 func (d *Daemon) refreshTray() {
 	d.mu.Lock()
 	t := d.trayT
-	text := trayStateText[d.st.state]
+	lang := i18n.Default()
+	text := i18n.T(lang, trayStateText[d.st.state])
 	upd := d.st.update
 	switch {
 	case d.st.updating:
-		text += " · 正在更新"
+		text += i18n.T(lang, " · 正在更新")
 	case d.st.pendingRestart:
-		text += " · 更新已安装，空闲时重启"
+		text += i18n.T(lang, " · 更新已安装，空闲时重启")
 	case upd != nil && upd.Available:
-		text += " · 发现新版本 " + upd.Latest
+		text += i18n.T(lang, " · 发现新版本 %s", upd.Latest)
 	case upd != nil:
-		text += " · 已是最新版本"
+		text += i18n.T(lang, " · 已是最新版本")
 	}
 	installable := ""
 	if upd != nil && upd.Installable && !d.st.pendingRestart && !d.st.updating {
@@ -165,6 +178,11 @@ func (d *Daemon) openSettings() {
 	d.mu.Unlock()
 	if srv == nil {
 		d.log.Warn("settings page is not available (disabled by ui.enabled, or failed to start)")
+		return
+	}
+	// Our own window process (WebView2); it asks us for a login link.
+	if exe, err := os.Executable(); err == nil && d.opts.Mode == ModeConsole &&
+		instance.SpawnWindow(exe, d.opts.ConfigPath) == nil {
 		return
 	}
 	if err := ui.OpenApp(srv.LoginURL()); err != nil {

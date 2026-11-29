@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"github.com/EasyTidy/MeowFlixEmby/internal/config"
+	"github.com/EasyTidy/MeowFlixEmby/internal/i18n"
 	"github.com/EasyTidy/MeowFlixEmby/internal/install"
 	"github.com/EasyTidy/MeowFlixEmby/internal/update"
 	"github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"
@@ -49,6 +50,7 @@ type Status struct {
 	EnvOverrides   []string             `json:"env_overrides,omitempty"`
 	Icon           string               `json:"icon"`      // logo style in use
 	Theme          string               `json:"theme"`     // ui.theme: auto | light | dark
+	Language       string               `json:"language"`  // ui.language: auto | zh | en
 	Connected      bool                 `json:"connected"` // authenticated with the media server
 	NowPlaying     *playback.NowPlaying `json:"now_playing,omitempty"`
 	Update         *update.Result       `json:"update,omitempty"`
@@ -58,7 +60,8 @@ type Status struct {
 
 // Backend is what the page controls; the daemon implements it.
 type Backend interface {
-	Status() Status
+	// Status reports the daemon state with messages in lang (zh | en).
+	Status(lang string) Status
 	ConfigPath() string
 	// Reload re-reads the config file and applies it.
 	Reload()
@@ -75,7 +78,7 @@ type Backend interface {
 	// IsService reports whether this process is the Windows service.
 	IsService() bool
 	// InstallAction changes a start method and returns a message for the user.
-	InstallAction(ctx context.Context, action string) (string, error)
+	InstallAction(ctx context.Context, action, lang string) (string, error)
 }
 
 // Server is a running settings page.
@@ -182,7 +185,7 @@ func (h *handler) routes() http.Handler {
 // public paths work without a session: the login exchange and what the
 // "locked" page needs to render.
 func public(path string) bool {
-	return path == "/login" || path == "/api/launch" || path == "/style.css" || path == "/theme.js" || strings.HasPrefix(path, "/icons/")
+	return path == "/login" || path == "/api/launch" || path == "/style.css" || path == "/theme.js" || path == "/i18n.js" || path == "/manifest.webmanifest" || strings.HasPrefix(path, "/icons/")
 }
 
 // requireSession lets requests through only with a session cookie.
@@ -193,7 +196,7 @@ func (h *handler) requireSession(next http.Handler) http.Handler {
 			return
 		}
 		if strings.HasPrefix(r.URL.Path, "/api/") {
-			writeErr(w, http.StatusUnauthorized, errors.New("session required: open settings by double-clicking meowflix.exe or from the tray menu"))
+			writeErr(w, r, http.StatusUnauthorized, errors.New("session required: open settings by double-clicking meowflix.exe or from the tray menu"))
 			return
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -209,10 +212,10 @@ func (h *handler) validSession(r *http.Request) bool {
 
 const lockedPage = `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><title>MeowFlixEmby 设置</title>
-<link rel="icon" type="image/png" href="icons/classic.png"><script src="theme.js"></script><link rel="stylesheet" href="style.css"></head>
-<body><main class="locked"><img src="icons/classic.png" alt="" width="72" height="72">
+<link rel="icon" type="image/png" href="icons/classic.png"><script src="i18n.js"></script><script src="theme.js"></script><link rel="stylesheet" href="style.css"></head>
+<body data-locked><main class="locked"><img src="icons/classic.png" alt="" width="72" height="72">
 <h2>请从程序打开设置页</h2>
-<p>双击 <b>meowflix.exe</b>，或在托盘图标菜单中选择「打开设置」。</p>
+<p>双击 meowflix.exe，或在托盘图标菜单中选择「打开设置」。</p>
 <p class="muted small">为了安全，设置页不能通过直接输入地址访问。打开的链接只能使用一次。</p>
 </main></body></html>`
 
@@ -251,7 +254,7 @@ func safeFragment(next string) string {
 // the launch key (the double-clicked meowflix.exe).
 func (h *handler) launch(w http.ResponseWriter, r *http.Request) {
 	if !h.auth.checkKey(r.Header.Get(LaunchKeyHeader)) {
-		writeErr(w, http.StatusForbidden, errors.New("invalid launch key"))
+		writeErr(w, r, http.StatusForbidden, errors.New("invalid launch key"))
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]string{"url": h.server.LoginURL()})
@@ -295,18 +298,29 @@ func (h *handler) guard(next http.Handler) http.Handler {
 	})
 }
 
+// LangHeader carries the page language on API requests.
+const LangHeader = "X-MeowFlix-Lang"
+
+// reqLang is the language a request wants its messages in.
+func reqLang(r *http.Request) string {
+	if l := r.Header.Get(LangHeader); l != "" {
+		return i18n.Normalize(l)
+	}
+	return i18n.Default()
+}
+
 func writeJSON(w http.ResponseWriter, code int, v any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(code)
 	_ = json.NewEncoder(w).Encode(v)
 }
 
-func writeErr(w http.ResponseWriter, code int, err error) {
-	writeJSON(w, code, map[string]string{"error": err.Error()})
+func writeErr(w http.ResponseWriter, r *http.Request, code int, err error) {
+	writeJSON(w, code, map[string]string{"error": i18n.ErrorIn(err, reqLang(r))})
 }
 
-func (h *handler) status(w http.ResponseWriter, _ *http.Request) {
-	writeJSON(w, http.StatusOK, h.b.Status())
+func (h *handler) status(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, h.b.Status(reqLang(r)))
 }
 
 type configDoc struct {
@@ -317,7 +331,7 @@ type configDoc struct {
 
 // getConfig returns the file's own values (no environment overrides, so
 // saving never copies secrets from the environment into the file).
-func (h *handler) getConfig(w http.ResponseWriter, _ *http.Request) {
+func (h *handler) getConfig(w http.ResponseWriter, r *http.Request) {
 	doc := configDoc{Config: config.Default()}
 	cfg, err := config.Parse(h.b.ConfigPath(), false)
 	switch {
@@ -336,30 +350,30 @@ func (h *handler) putConfig(w http.ResponseWriter, r *http.Request) {
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(cfg); err != nil {
-		writeErr(w, http.StatusBadRequest, fmt.Errorf("invalid request: %w", err))
+		writeErr(w, r, http.StatusBadRequest, fmt.Errorf("invalid request: %w", err))
 		return
 	}
 	if err := cfg.WithEnv().Validate(); err != nil {
-		writeErr(w, http.StatusUnprocessableEntity, err)
+		writeErr(w, r, http.StatusUnprocessableEntity, err)
 		return
 	}
 	if err := config.Save(h.b.ConfigPath(), cfg); err != nil {
-		writeErr(w, http.StatusInternalServerError, err)
+		writeErr(w, r, http.StatusInternalServerError, err)
 		return
 	}
 	h.log.Info("config saved from settings page")
 	h.b.Reload()
-	writeJSON(w, http.StatusOK, h.b.Status())
+	writeJSON(w, http.StatusOK, h.b.Status(reqLang(r)))
 }
 
 type rawDoc struct {
 	YAML string `json:"yaml"`
 }
 
-func (h *handler) getRaw(w http.ResponseWriter, _ *http.Request) {
+func (h *handler) getRaw(w http.ResponseWriter, r *http.Request) {
 	raw, err := os.ReadFile(h.b.ConfigPath())
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		writeErr(w, http.StatusInternalServerError, err)
+		writeErr(w, r, http.StatusInternalServerError, err)
 		return
 	}
 	writeJSON(w, http.StatusOK, rawDoc{YAML: string(raw)})
@@ -368,7 +382,7 @@ func (h *handler) getRaw(w http.ResponseWriter, _ *http.Request) {
 func (h *handler) putRaw(w http.ResponseWriter, r *http.Request) {
 	var doc rawDoc
 	if err := json.NewDecoder(r.Body).Decode(&doc); err != nil {
-		writeErr(w, http.StatusBadRequest, fmt.Errorf("invalid request: %w", err))
+		writeErr(w, r, http.StatusBadRequest, fmt.Errorf("invalid request: %w", err))
 		return
 	}
 	cfg, err := config.ParseBytes([]byte(doc.YAML), "meowflix.yaml", true)
@@ -376,32 +390,32 @@ func (h *handler) putRaw(w http.ResponseWriter, r *http.Request) {
 		err = cfg.Validate()
 	}
 	if err != nil {
-		writeErr(w, http.StatusUnprocessableEntity, err)
+		writeErr(w, r, http.StatusUnprocessableEntity, err)
 		return
 	}
 	if err := config.WriteRaw(h.b.ConfigPath(), []byte(doc.YAML)); err != nil {
-		writeErr(w, http.StatusInternalServerError, err)
+		writeErr(w, r, http.StatusInternalServerError, err)
 		return
 	}
 	h.log.Info("config saved from settings page (YAML editor)")
 	h.b.Reload()
-	writeJSON(w, http.StatusOK, h.b.Status())
+	writeJSON(w, http.StatusOK, h.b.Status(reqLang(r)))
 }
 
 func (h *handler) reload(w http.ResponseWriter, r *http.Request) {
 	_, _ = io.Copy(io.Discard, r.Body)
 	h.b.Reload()
-	writeJSON(w, http.StatusOK, h.b.Status())
+	writeJSON(w, http.StatusOK, h.b.Status(reqLang(r)))
 }
 
 func (h *handler) checkUpdate(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), time.Minute)
 	defer cancel()
 	if _, err := h.b.CheckUpdate(ctx); err != nil {
-		writeErr(w, http.StatusBadGateway, err)
+		writeErr(w, r, http.StatusBadGateway, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, h.b.Status())
+	writeJSON(w, http.StatusOK, h.b.Status(reqLang(r)))
 }
 
 func (h *handler) installUpdate(w http.ResponseWriter, r *http.Request) {
@@ -409,8 +423,13 @@ func (h *handler) installUpdate(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Minute)
 	defer cancel()
 	if err := h.b.InstallUpdate(ctx); err != nil {
-		writeErr(w, http.StatusBadGateway, err)
+		writeErr(w, r, http.StatusBadGateway, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, h.b.Status())
+	writeJSON(w, http.StatusOK, h.b.Status(reqLang(r)))
+}
+
+func init() {
+	// Not in Go's built-in table; the Windows registry may not know it either.
+	_ = mime.AddExtensionType(".webmanifest", "application/manifest+json")
 }

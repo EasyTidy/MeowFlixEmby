@@ -27,7 +27,7 @@ function ticksToMin(t) { return Math.round(t / 600000000); }
 function fmtRuntime(ticks) {
   const m = ticksToMin(ticks);
   if (!m) return "";
-  return m >= 60 ? `${Math.floor(m / 60)} 小时 ${m % 60} 分钟` : `${m} 分钟`;
+  return m >= 60 ? t("{0} 小时 {1} 分钟", Math.floor(m / 60), m % 60) : t("{0} 分钟", m);
 }
 
 function fmtClock(sec) {
@@ -57,8 +57,8 @@ function message(html) {
 }
 
 function notConnected(err) {
-  message([el("p", {}, err.message || "无法读取媒体库。"),
-    el("p", {}, el("a", { href: "#/settings" }, "前往设置检查服务器连接"))]);
+  message([el("p", {}, err.message || t("无法读取媒体库。")),
+    el("p", {}, el("a", { href: "#/settings" }, t("前往设置检查服务器连接")))]);
 }
 
 async function play(itemId, fromStart) {
@@ -66,10 +66,10 @@ async function play(itemId, fromStart) {
   playLock = true;
   try {
     const s = await api("POST", "api/play", { item_id: itemId, from_start: !!fromStart });
-    toast("已在本机播放器中开始播放");
+    toast(t("已在本机播放器中开始播放"));
     renderNow(s.now_playing);
   } catch (e) {
-    toast("播放失败：" + e.message, true);
+    toast(t("播放失败：") + e.message, true);
   } finally {
     setTimeout(() => { playLock = false; }, 1500);
   }
@@ -117,7 +117,7 @@ function progressBar(pct) {
 
 function row(title, items, wide, moreHref) {
   const h = el("h2", {}, title);
-  if (moreHref) h.append(el("a", { href: moreHref }, "查看全部 ›"));
+  if (moreHref) h.append(el("a", { href: moreHref }, t("查看全部 ›")));
   return el("section", { class: "row" }, h, el("div", { class: "scroller" }, ...items.map((it) => card(it, wide))));
 }
 
@@ -134,7 +134,7 @@ function hero(it, { detail = false } = {}) {
   if (it.rating) meta.append(el("span", { class: "star" }, "★ " + it.rating.toFixed(1)));
   if (it.official_rating) meta.append(el("span", {}, it.official_rating));
   if (it.runtime_ticks && it.type !== "Series") meta.append(el("span", {}, fmtRuntime(it.runtime_ticks)));
-  if (it.type === "Series" && it.status) meta.append(el("span", {}, it.status === "Ended" ? "已完结" : "连载中"));
+  if (it.type === "Series" && it.status) meta.append(el("span", {}, it.status === "Ended" ? t("已完结") : t("连载中")));
   body.append(meta);
   if (detail && it.genres?.length) body.append(el("div", { class: "genres" }, ...it.genres.map((g) => el("span", {}, g))));
   if (it.overview) body.append(el("p", { class: "overview" }, it.overview));
@@ -142,11 +142,11 @@ function hero(it, { detail = false } = {}) {
   const actions = el("div", { class: "actions" });
   const resumable = it.position_ticks > 0 && !it.played;
   actions.append(el("button", { type: "button", class: "btn-play", onclick: () => play(it.id) },
-    resumable ? `▶ 继续播放（${fmtClock(it.position_ticks / 1e7)}）` : "▶ 播放"));
-  if (resumable) actions.append(el("button", { type: "button", class: "btn-ghost", onclick: () => play(it.id, true) }, "从头播放"));
+    resumable ? t("▶ 继续播放（{0}）", fmtClock(it.position_ticks / 1e7)) : t("▶ 播放")));
+  if (resumable) actions.append(el("button", { type: "button", class: "btn-ghost", onclick: () => play(it.id, true) }, t("从头播放")));
   if (!detail) {
     const target = it.type === "Episode" ? (it.series_id || it.id) : it.id;
-    actions.append(el("a", { class: "btn-ghost", href: `#/item/${encodeURIComponent(target)}` }, "详情"));
+    actions.append(el("a", { class: "btn-ghost", href: `#/item/${encodeURIComponent(target)}` }, t("详情")));
   }
   body.append(actions);
   let content = el("div", { class: "hero-body" }, body);
@@ -162,7 +162,7 @@ function hero(it, { detail = false } = {}) {
 let homeCache = null;
 
 async function viewHome() {
-  message([el("p", {}, "正在加载媒体库…")]);
+  message([el("p", {}, t("正在加载媒体库…"))]);
   let doc;
   try { doc = await api("GET", "api/library/home"); } catch (e) { return notConnected(e); }
   homeCache = doc;
@@ -177,16 +177,16 @@ async function viewHome() {
     if (r.view) more = r.view.collection_type === "tvshows" ? `#/tv?parent=${r.view.id}` : `#/movies?parent=${r.view.id}`;
     nodes.push(row(r.title, r.items, wide, more));
   }
-  if (!nodes.length) return message([el("p", {}, "媒体库里还没有电影或剧集。")]);
+  if (!nodes.length) return message([el("p", {}, t("媒体库里还没有电影或剧集。"))]);
   lib.replaceChildren(...nodes);
 }
 
 const SORTS = [
-  ["DateCreated:Descending", "最新添加"],
-  ["PremiereDate:Descending", "最新上映"],
-  ["SortName:Ascending", "名称"],
-  ["CommunityRating:Descending", "评分最高"],
-  ["ProductionYear:Descending", "年份"],
+  ["DateCreated:Descending", t("最新添加")],
+  ["PremiereDate:Descending", t("最新上映")],
+  ["SortName:Ascending", t("名称")],
+  ["CommunityRating:Descending", t("评分最高")],
+  ["ProductionYear:Descending", t("年份")],
 ];
 
 async function viewGrid(kind, params) {
@@ -199,21 +199,21 @@ async function viewGrid(kind, params) {
     start: 0,
     total: 0,
   };
-  message([el("p", {}, "正在加载…")]);
+  message([el("p", {}, t("正在加载…"))]);
 
   let views = homeCache?.views;
   if (!views) {
     try { views = (await api("GET", "api/library/home")).views; } catch (e) { return notConnected(e); }
   }
   const libs = views.filter((v) => v.collection_type === collection);
-  const libSel = el("select", { "aria-label": "媒体库" },
-    el("option", { value: "" }, "全部媒体库"),
+  const libSel = el("select", { "aria-label": t("媒体库") },
+    el("option", { value: "" }, t("全部媒体库")),
     ...libs.map((v) => el("option", { value: v.id, selected: v.id === state.parent }, v.name)));
-  const sortSel = el("select", { "aria-label": "排序" },
+  const sortSel = el("select", { "aria-label": t("排序") },
     ...SORTS.map(([v, t]) => el("option", { value: v, selected: v === state.sort }, t)));
   const count = el("span", { class: "muted small" });
   const grid = el("div", { class: "grid" });
-  const more = el("button", { type: "button", class: "btn-ghost more", hidden: true }, "加载更多");
+  const more = el("button", { type: "button", class: "btn-ghost more", hidden: true }, t("加载更多"));
 
   const update = () => {
     const q = new URLSearchParams();
@@ -234,10 +234,10 @@ async function viewGrid(kind, params) {
       state.total = page.total;
       state.start += page.items.length;
       grid.append(...page.items.map((it) => card(it, false)));
-      count.textContent = `共 ${page.total} 部`;
+      count.textContent = t("共 {0} 部", page.total);
       more.hidden = state.start >= state.total;
     } catch (e) {
-      toast("加载失败：" + e.message, true);
+      toast(t("加载失败：") + e.message, true);
     } finally {
       more.disabled = false;
     }
@@ -245,7 +245,7 @@ async function viewGrid(kind, params) {
   more.onclick = load;
 
   lib.replaceChildren(
-    el("div", { class: "grid-head" }, el("h1", {}, isTV ? "剧集" : "电影"), libSel, sortSel, count),
+    el("div", { class: "grid-head" }, el("h1", {}, isTV ? t("剧集") : t("电影")), libSel, sortSel, count),
     grid, more);
   await load();
 }
@@ -253,23 +253,24 @@ async function viewGrid(kind, params) {
 async function viewSearch(params) {
   const term = (params.get("q") || "").trim();
   $("#search-input").value = term;
-  if (!term) return message([el("p", {}, "输入关键字搜索电影和剧集。")]);
-  message([el("p", {}, "搜索中…")]);
+  if (!term) return message([el("p", {}, t("输入关键字搜索电影和剧集。"))]);
+  message([el("p", {}, t("搜索中…"))]);
   let page;
   try {
     page = await api("GET", "api/library/items?" + new URLSearchParams({ type: "Movie,Series,Episode", search: term, limit: 60, sort: "SortName" }));
   } catch (e) { return notConnected(e); }
-  if (!page.items.length) return message([el("p", {}, `没有找到「${term}」相关的内容。`)]);
+  if (!page.items.length) return message([el("p", {}, t("没有找到「{0}」相关的内容。", term))]);
   lib.replaceChildren(
-    el("div", { class: "grid-head" }, el("h1", {}, `搜索：${term}`), el("span", { class: "muted small" }, `共 ${page.total} 项`)),
+    el("div", { class: "grid-head" }, el("h1", {}, t("搜索：{0}", term)), el("span", { class: "muted small" }, t("共 {0} 项", page.total))),
     el("div", { class: "grid" }, ...page.items.map((it) => card(it, false))));
 }
 
 async function viewItem(id) {
-  message([el("p", {}, "正在加载…")]);
+  message([el("p", {}, t("正在加载…"))]);
   let doc;
   try { doc = await api("GET", "api/library/item/" + encodeURIComponent(id)); } catch (e) { return notConnected(e); }
   const it = doc.item;
+  setTitle(it.name);
   const nodes = [hero(it, { detail: true })];
 
   if (doc.seasons?.length || doc.episodes?.length) {
@@ -278,18 +279,18 @@ async function viewItem(id) {
     const showEpisodes = (eps) => list.replaceChildren(...eps.map(episodeRow));
     for (const s of doc.seasons || []) {
       const b = el("button", { type: "button", class: s.id === doc.season_id ? "active" : "" },
-        s.name + (s.unplayed_count ? ` · ${s.unplayed_count} 集未看` : ""));
+        s.name + (s.unplayed_count ? t(" · {0} 集未看", s.unplayed_count) : ""));
       b.onclick = async () => {
         seasonBar.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
         try {
           const r = await api("GET", `api/library/episodes/${encodeURIComponent(it.id)}?season=${encodeURIComponent(s.id)}`);
           showEpisodes(r.episodes);
-        } catch (e) { toast("加载失败：" + e.message, true); }
+        } catch (e) { toast(t("加载失败：") + e.message, true); }
       };
       seasonBar.append(b);
     }
     showEpisodes(doc.episodes || []);
-    nodes.push(el("section", { class: "row" }, el("h2", {}, "剧集"), seasonBar, list));
+    nodes.push(el("section", { class: "row" }, el("h2", {}, t("剧集")), seasonBar, list));
   }
 
   const cast = (it.people || []).filter((p) => p.type === "Actor").slice(0, 24);
@@ -300,9 +301,9 @@ async function viewItem(id) {
       else art.append(el("div", { class: "fallback" }, p.name.slice(0, 1)));
       return el("div", { class: "card-item" }, art, el("div", { class: "title" }, p.name), el("div", { class: "sub" }, p.role || " "));
     });
-    nodes.push(el("section", { class: "row people" }, el("h2", {}, "演职人员"), el("div", { class: "scroller" }, ...cards)));
+    nodes.push(el("section", { class: "row people" }, el("h2", {}, t("演职人员")), el("div", { class: "scroller" }, ...cards)));
   }
-  if (it.studios?.length) nodes.push(el("p", { class: "lib-pad muted small" }, "出品：" + it.studios.join(" / ")));
+  if (it.studios?.length) nodes.push(el("p", { class: "lib-pad muted small" }, t("出品：") + it.studios.join(" / ")));
   lib.replaceChildren(...nodes);
   window.scrollTo(0, 0);
 }
@@ -314,9 +315,9 @@ function episodeRow(ep) {
   art.append(el("div", { class: "play-overlay" }, "▶"));
   const side = el("div", { class: "side" });
   if (ep.runtime_ticks) side.append(el("div", {}, fmtRuntime(ep.runtime_ticks)));
-  if (ep.played) side.append(el("div", { class: "check" }, "✓ 已看"));
-  else if (ep.position_ticks > 0) side.append(el("div", {}, "看到 " + fmtClock(ep.position_ticks / 1e7)));
-  const row = el("div", { class: "episode", role: "button", tabindex: "0", title: "播放" },
+  if (ep.played) side.append(el("div", { class: "check" }, t("✓ 已看")));
+  else if (ep.position_ticks > 0) side.append(el("div", {}, t("看到 ") + fmtClock(ep.position_ticks / 1e7)));
+  const row = el("div", { class: "episode", role: "button", tabindex: "0", title: t("播放") },
     art,
     el("div", {}, el("h3", {}, `${ep.episode_number ? ep.episode_number + ". " : ""}${ep.name}`), el("p", {}, ep.overview || "")),
     side);
@@ -332,7 +333,7 @@ function renderNow(np) {
   bar.hidden = !np;
   if (!np) return;
   $("#now-title").textContent = np.title || "";
-  const queue = np.queue_len > 1 ? `第 ${np.queue_index + 1}/${np.queue_len} 项 · ` : "";
+  const queue = np.queue_len > 1 ? t("第 {0}/{1} 项 · ", np.queue_index + 1, np.queue_len) : "";
   $("#now-time").textContent = queue + (np.duration ? `${fmtClock(np.position)} / ${fmtClock(np.duration)}` : (np.player || ""));
   $("#now-fill").style.width = np.duration ? Math.min(100, np.position / np.duration * 100) + "%" : "0";
 }
@@ -346,6 +347,12 @@ for (const b of document.querySelectorAll("#nowbar [data-cmd]")) {
 
 // ---- router -------------------------------------------------------------------
 
+// setTitle names the window ("九门 · MeowFlixEmby").
+function setTitle(page) {
+  document.title = page ? `${page} · MeowFlixEmby` : "MeowFlixEmby";
+  window.meowTheme?.titleChanged();
+}
+
 let firstRoute = true;
 
 async function route() {
@@ -355,6 +362,7 @@ async function route() {
   const parts = path.split("/").filter(Boolean);
   const name = parts[0] || "home";
   document.querySelectorAll(".mainnav a").forEach((a) => a.classList.toggle("active", a.dataset.route === name));
+  setTitle({ home: t("主页"), movies: t("电影"), tv: t("剧集"), settings: t("设置"), search: t("搜索") }[name] || "");
   const settings = name === "settings";
   $("#view-settings").hidden = !settings;
   lib.hidden = settings;
