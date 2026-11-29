@@ -27,6 +27,8 @@
 #### Fixed
 - 发版流程改为复制已改名的新手指南（`docs/00-新手入门指南.md` → `docs/zh-CN/Getting-Started-Windows.md`），
   修复 v1.1.2.1129 打包失败。
+- Linux 安装包任务改为下载 nfpm 官方预编译文件并校验 SHA256（`go install` 要求 Go ≥ 1.27.4，与 go.mod 锁定的版本冲突）；
+  `actions/download-artifact` 升级到 v7（Node.js 24），消除 Node.js 20 弃用警告。
 
 ### 设置页、托盘、热加载与自动更新
 

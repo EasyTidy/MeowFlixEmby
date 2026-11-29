@@ -170,7 +170,7 @@ jobs:
       - name: Install NSIS
         run: sudo apt-get update && sudo apt-get install -y nsis
 
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@v7
         with:
           name: binary-windows-${{ matrix.goarch }}
           path: dl
@@ -211,14 +211,24 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-
+      # Prebuilt release binary, checksum-verified. `go install` cannot be
+      # used: recent nfpm needs a newer Go than go.mod pins, and setup-go sets
+      # GOTOOLCHAIN=local. The runner is x86_64; nfpm packages any arch.
       - name: Install nfpm
-        run: go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.49.0
+        env:
+          NFPM_VERSION: "2.49.0"
+        run: |
+          base="https://github.com/goreleaser/nfpm/releases/download/v${NFPM_VERSION}"
+          file="nfpm_${NFPM_VERSION}_Linux_x86_64.tar.gz"
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "${base}/${file}"
+          curl -fsSLO "${base}/checksums.txt"
+          grep " ${file}\$" checksums.txt | sha256sum -c -
+          mkdir -p nfpm-bin && tar -xzf "$file" -C nfpm-bin nfpm
+          echo "$RUNNER_TEMP/nfpm-bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/nfpm-bin/nfpm" --version
 
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@v7
         with:
           name: binary-linux-${{ matrix.goarch }}
           path: dl
@@ -254,7 +264,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@v7
         with:
           pattern: binary-darwin-*
           merge-multiple: true
@@ -306,7 +316,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Download all artifacts
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v7
         with:
           path: artifacts
 
