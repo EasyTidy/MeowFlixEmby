@@ -94,16 +94,18 @@ Automatically picks the best playback path:
 
 ### Download Prebuilt Binary (Recommended)
 
-Go to the [Releases](https://github.com/EasyTidy/MeowFlixEmby/releases) page and download the `.zip` for your platform:
+Go to the [Releases](https://github.com/EasyTidy/MeowFlixEmby/releases) page. Every platform has an installer and a plain archive:
 
-| Platform | File |
-|:---|:---|
-| Windows x64 | `meowflix_<version>_windows_amd64.zip` |
-| Windows ARM64 | `meowflix_<version>_windows_arm64.zip` |
-| Linux x64 | `meowflix_<version>_linux_amd64.tar.gz` |
-| macOS x64 | `meowflix_<version>_darwin_amd64.tar.gz` |
+| Platform | Installer | Archive (extract and run) |
+|:---|:---|:---|
+| Windows x64 / ARM64 | `meowflix_<version>_windows_<arch>_setup.exe` | `meowflix_<version>_windows_<arch>.zip` |
+| Linux x64 / ARM64 | `meowflix_<version>_linux_<arch>.deb` / `.rpm` | `meowflix_<version>_linux_<arch>.tar.gz` |
+| macOS (Intel + Apple silicon) | `meowflix_<version>_darwin_universal.pkg` | `meowflix_<version>_darwin_<arch>.tar.gz` |
 
-Extract to a permanent folder (e.g. `C:\meowflix` on Windows, `~/meowflix` on Linux/macOS).
+- **Windows installer**: installs per user to `%LOCALAPPDATA%\Programs\MeowFlixEmby` without admin rights, with an optional desktop shortcut; uninstalling keeps your config.
+- **Linux / macOS installers** install system-wide (`/usr/bin`, `/usr/local/bin`), so the in-app updater cannot replace them; upgrade by installing the new package.
+- The installers are unsigned: Windows shows a SmartScreen prompt ("More info → Run anyway"); on macOS right-click → Open, or allow it under System Settings → Privacy & Security.
+- Extract archives to a permanent folder (e.g. `C:\meowflix` on Windows, `~/meowflix` on Linux/macOS).
 
 > **Windows users:** see the [Getting Started Guide (Windows)](docs/Getting-Started-Windows.md) for a step-by-step walkthrough — no CLI needed.
 

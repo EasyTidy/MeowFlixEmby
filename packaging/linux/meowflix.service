@@ -1,0 +1,30 @@
+# systemd USER service for MeowFlixEmby, installed by the .deb/.rpm package.
+# It is not enabled automatically: it has to run in your own login session so
+# it can open a player window. Per user:
+#
+#   mkdir -p ~/.config/meowflix
+#   cp /usr/share/doc/meowflix/meowflix.example.yaml ~/.config/meowflix/meowflix.yaml
+#   $EDITOR ~/.config/meowflix/meowflix.yaml
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now meowflix.service
+#
+# Logs: journalctl --user -u meowflix.service -f
+# Same as deploy/systemd/meowflix.service, with the binary in /usr/bin
+# instead of ~/.local/bin.
+
+[Unit]
+Description=MeowFlixEmby Cast Daemon
+Documentation=https://github.com/EasyTidy/MeowFlixEmby
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/meowflix -config %h/.config/meowflix/meowflix.yaml
+Restart=on-failure
+RestartSec=5
+# Give the daemon access to the graphical session so it can launch a player.
+Environment=DISPLAY=:0
+
+[Install]
+WantedBy=default.target

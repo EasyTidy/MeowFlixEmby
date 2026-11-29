@@ -35,6 +35,8 @@ const SECTIONS = [
     { path: "version.prefer", label: "多版本关键字优先级", type: "lines", hint: "越靠前越优先，每行一个" },
   ]},
   { title: "界面与托盘", fields: [
+    { path: "ui.theme", label: "界面风格", type: "select", options: ["auto", "light", "dark"],
+      labels: { auto: "跟随系统", light: "明亮", dark: "暗色" }, hint: "右上角 ◐ 按钮可在本窗口临时切换" },
     { path: "tray.enabled", label: "显示托盘图标", type: "bool", hint: "仅 Windows。以服务方式运行时不显示" },
     { path: "tray.icon", label: "图标样式", type: "icon", hint: "托盘图标和本页图标，保存后立即切换",
       options: [["classic", "经典"], ["screen", "屏幕猫"], ["line", "线条"], ["night", "夜猫"]] },
@@ -147,7 +149,7 @@ function renderField(f, cfg) {
     case "select": {
       const opts = [...f.options];
       if (val && !opts.includes(val)) opts.push(val);
-      const input = el("select", { id }, ...opts.map((o) => el("option", { value: o, selected: o === val }, o)));
+      const input = el("select", { id }, ...opts.map((o) => el("option", { value: o, selected: o === val }, f.labels?.[o] ?? o)));
       box.append(input);
       read = () => input.value;
       break;
@@ -273,9 +275,9 @@ function renderStatus(s) {
   if (s.pending_reload) notes.push("配置已更新，将在当前播放结束后生效。");
   if (s.pending_restart) notes.push("新版本已安装，将在当前播放结束后重启。");
   $("#status-notes").replaceChildren(...notes.map((n) => el("li", {}, n)));
-  $("#status-card").hidden = !s.error && notes.length === 0;
-
   renderUpdate(s);
+  window.meowTheme?.setConfigured(s.theme);
+  window.onStatus?.(s);
 }
 
 function renderUpdate(s) {
@@ -367,6 +369,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const s = await api("PUT", "api/config", collect());
         renderStatus(s);
         await loadConfig();
+        window.meowTheme?.clearOverride();
         flash($("#save-msg"), "已保存。", true);
       } catch (e) {
         flash($("#save-msg"), "保存失败：" + e.message, false);
@@ -397,10 +400,87 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
 
+  $("#theme-toggle").addEventListener("click", () => window.meowTheme.toggle());
   await refreshStatus();
   await loadConfig();
+  await loadInstall();
   setInterval(refreshStatus, 5000);
 });
+
+// ---- start methods (Windows) ------------------------------------------------
+
+const SERVICE_STATE = {
+  running: "运行中", stopped: "已停止", "start-pending": "正在启动", "stop-pending": "正在停止",
+};
+
+async function loadInstall() {
+  let st;
+  try { st = await api("GET", "api/install"); } catch { return; }
+  renderInstall(st);
+}
+
+function renderInstall(st) {
+  const card = $("#install-card");
+  card.hidden = !st.supported;
+  if (!st.supported) return;
+  $("#install-current").textContent = st.running_as_service
+    ? "当前以 Windows 服务运行（开机即运行，无需登录；服务模式下没有托盘图标）。"
+    : "当前以普通进程运行（双击 meowflix.exe / 2-启动.bat 前台运行，或开机自启在后台运行）。开机自启与 Windows 服务二选一。";
+
+  const row = (title, state, desc, buttons) => el("div", { class: "install-row" },
+    el("div", {}, el("b", {}, title), " ", el("span", { class: "pill" }, state), el("div", { class: "muted small" }, desc)),
+    el("div", { class: "row-actions" }, ...buttons));
+  const btn = (text, action, opts = {}) => el("button", {
+    type: "button", class: opts.primary ? "primary" : "", disabled: opts.disabled,
+    title: opts.title, onclick: (ev) => doInstall(ev.target, action, opts.confirm),
+  }, text);
+
+  const a = st.autostart, sv = st.service, sc = st.shortcut;
+  const rows = [];
+  rows.push(row("开机自启",
+    a.installed ? (a.points_here ? "已开启" : "已开启（指向其他位置）") : "未开启",
+    "登录 Windows 后自动在后台运行，不显示控制台窗口。无需管理员权限。",
+    a.installed
+      ? [btn("关闭", "autostart-uninstall", { disabled: st.running_as_service,
+          confirm: a.points_here ? "" : "这条开机自启指向另一处安装：\n" + a.command + "\n确定移除？" })]
+      : [btn("开启", "autostart-install", { primary: true, disabled: st.running_as_service || sv.installed,
+          title: sv.installed ? "已安装 Windows 服务，二者择一" : "" })]));
+  const svcButtons = [];
+  if (!sv.installed) {
+    svcButtons.push(btn("安装并启动", "service-install", { primary: true, disabled: st.running_as_service,
+      confirm: "将弹出管理员权限确认。安装后服务会接替当前进程运行，设置页会自动重新打开。继续？" }));
+  } else {
+    if (sv.state === "running") {
+      svcButtons.push(btn("停止", "service-stop", { confirm: "停止 Windows 服务？" }));
+    } else if (!st.running_as_service) {
+      svcButtons.push(btn("启动", "service-start", { primary: true, confirm: "将弹出管理员权限确认，服务会接替当前进程运行。继续？" }));
+    }
+    svcButtons.push(btn("卸载", "service-uninstall", { confirm: "卸载 Windows 服务？" + (st.running_as_service ? "MeowFlixEmby 会随之停止。" : "") }));
+  }
+  rows.push(row("Windows 服务",
+    sv.installed ? (SERVICE_STATE[sv.state] || sv.state) + (sv.points_here ? "" : "（指向其他位置）") : "未安装",
+    "开机即运行，无需登录；适合常开的电脑。安装/启动/卸载需要管理员权限（会弹出 UAC 确认）。",
+    svcButtons));
+  rows.push(row("桌面快捷方式",
+    sc.exists ? "已创建" : "未创建",
+    "双击快捷方式打开本页；MeowFlixEmby 未运行时会先启动。" + (st.running_as_service ? "（服务模式下创建在公共桌面）" : ""),
+    sc.exists ? [btn("删除", "shortcut-remove")] : [btn("创建", "shortcut-create", { primary: true })]));
+  $("#install-rows").replaceChildren(...rows);
+}
+
+async function doInstall(button, action, confirmText) {
+  if (confirmText && !confirm(confirmText)) return;
+  await busy(button, async () => {
+    try {
+      const res = await api("POST", "api/install", { action });
+      flash($("#install-msg"), res.message, true);
+      renderInstall(res.status);
+    } catch (e) {
+      flash($("#install-msg"), e.message, false);
+      await loadInstall();
+    }
+  });
+}
 
 async function loadYAML() {
   try {

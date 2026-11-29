@@ -28,6 +28,10 @@ type session struct {
 
 	mu          sync.Mutex
 	handle      player.Handle
+	itemID      string // item currently playing (for NowPlaying)
+	title       string
+	playerName  string
+	curIndex    int // queue index of itemID (index itself is owned by run)
 	userStopped bool
 	stepDelta   int // set by advance(): +1 next, -1 prev, 0 natural
 }
@@ -81,6 +85,9 @@ func (s *session) playItem(itemID string, startTick int64) int {
 	log.Info("playing", slog.String("method", dec.Method.String()),
 		slog.String("player", pl.Name()), slog.String("play_method", dec.PlayMethod))
 
+	s.mu.Lock()
+	s.itemID, s.title, s.playerName, s.curIndex = itemID, req.Title, pl.Name(), s.index
+	s.mu.Unlock()
 	s.setHandle(handle)
 	return s.reportUntilExit(item, dec, handle)
 }
@@ -225,6 +232,19 @@ func titleFor(item *mediaserver.MediaItem) string {
 }
 
 // --- handle/state accessors used by the controller from other goroutines ---
+
+func (s *session) nowPlaying() *NowPlaying {
+	s.mu.Lock()
+	np := &NowPlaying{ItemID: s.itemID, Title: s.title, Player: s.playerName, QueueIndex: s.curIndex, QueueLen: len(s.queue)}
+	h := s.handle
+	s.mu.Unlock()
+	if h != nil {
+		if pos, dur, ok := h.Progress(); ok {
+			np.Position, np.Duration = pos, dur
+		}
+	}
+	return np
+}
 
 func (s *session) setHandle(h player.Handle) {
 	s.mu.Lock()

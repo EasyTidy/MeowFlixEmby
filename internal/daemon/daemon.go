@@ -25,6 +25,9 @@ import (
 	"github.com/EasyTidy/MeowFlixEmby/internal/tray"
 	"github.com/EasyTidy/MeowFlixEmby/internal/ui"
 	"github.com/EasyTidy/MeowFlixEmby/internal/update"
+	"github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"
+	"github.com/EasyTidy/MeowFlixEmby/pkg/playback"
+	"github.com/EasyTidy/MeowFlixEmby/pkg/remote"
 )
 
 // Mode is how the process was launched.
@@ -124,6 +127,7 @@ type Daemon struct {
 		ui             *ui.Server // mirror of uiSrv for other goroutines
 		logFile        string
 		icon           string
+		theme          string
 		updateCfg      config.UpdateConfig
 	}
 }
@@ -159,6 +163,9 @@ func (d *Daemon) Run(ctx context.Context) error {
 	update.CleanupOld()
 	d.log.Info("MeowFlixEmby supervisor starting",
 		slog.String("version", d.opts.Build.Version), slog.String("config", d.opts.ConfigPath))
+	if err := d.awaitSingleInstance(ctx); err != nil {
+		return err
+	}
 	defer instance.Remove(d.opts.ConfigPath, os.Getpid())
 	d.reload(true)
 	if d.opts.OpenSettings {
@@ -196,6 +203,34 @@ func (d *Daemon) Run(ctx context.Context) error {
 			d.scheduledUpdateCheck()
 		}
 	}
+}
+
+// ErrAlreadyRunning means another instance serves the same config.
+var ErrAlreadyRunning = errors.New("MeowFlixEmby is already running with this config")
+
+// awaitSingleInstance keeps one daemon per config file: two would both
+// answer every cast with the same device id. A console start gives up; the
+// service waits, which is how a console instance hands over to it.
+func (d *Daemon) awaitSingleInstance(ctx context.Context) error {
+	rec := instance.Running(d.opts.ConfigPath)
+	if rec == nil {
+		return nil
+	}
+	if d.opts.Mode == ModeConsole {
+		d.log.Error("already running; double-click meowflix.exe to open its settings", slog.Int("pid", rec.PID))
+		return fmt.Errorf("%w (PID %d)", ErrAlreadyRunning, rec.PID)
+	}
+	d.log.Info("waiting for the running instance to exit", slog.Int("pid", rec.PID))
+	t := time.NewTicker(time.Second)
+	defer t.Stop()
+	for instance.Running(d.opts.ConfigPath) != nil {
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-t.C:
+		}
+	}
+	return nil
 }
 
 func timerC(t *time.Timer) <-chan time.Time {
@@ -348,6 +383,7 @@ func (d *Daemon) applyShell(cfg *config.Config) {
 	old := d.shell
 	d.shell = cfg
 	d.configureLog(cfg.Log)
+	d.setStatus(func() { d.st.theme = cfg.UI.Theme })
 	if old == nil || old.UI != cfg.UI {
 		d.configureUI(cfg.UI)
 	}
@@ -505,6 +541,45 @@ func (d *Daemon) setUIServer(srv *ui.Server) {
 	d.setStatus(func() { d.st.ui = srv })
 }
 
+func nowPlaying(a *app.App) *playback.NowPlaying {
+	if a == nil {
+		return nil
+	}
+	return a.NowPlaying()
+}
+
+// Library implements ui.Backend.
+func (d *Daemon) Library() mediaserver.Browser {
+	if a := d.curApp.Load(); a != nil {
+		return a.Library()
+	}
+	return nil
+}
+
+// Player implements ui.Backend.
+func (d *Daemon) Player() ui.Player { return localPlayer{d} }
+
+// localPlayer forwards to whichever app instance is current.
+type localPlayer struct{ d *Daemon }
+
+func (p localPlayer) Play(ids []string, start int, ticks int64) error {
+	a := p.d.curApp.Load()
+	if a == nil {
+		return app.ErrNotConnected
+	}
+	return a.Play(ids, start, ticks)
+}
+
+func (p localPlayer) Playstate(cmd remote.PlaystateCommand) error {
+	a := p.d.curApp.Load()
+	if a == nil {
+		return app.ErrNotConnected
+	}
+	return a.Playstate(cmd)
+}
+
+func (p localPlayer) NowPlaying() *playback.NowPlaying { return nowPlaying(p.d.curApp.Load()) }
+
 // iconStyle is the logo style of the applied config. Caller holds d.mu.
 func (d *Daemon) iconStyle() string {
 	if s := d.st.icon; s != "" {
@@ -558,6 +633,9 @@ func (d *Daemon) Status() ui.Status {
 		Notes:          notes,
 		EnvOverrides:   config.EnvOverriddenKeys(),
 		Icon:           d.iconStyle(),
+		Theme:          d.st.theme,
+		Connected:      a != nil && a.Library() != nil,
+		NowPlaying:     nowPlaying(a),
 		Update:         d.st.update,
 		UpdateError:    d.st.updateErr,
 		Updating:       d.st.updating,

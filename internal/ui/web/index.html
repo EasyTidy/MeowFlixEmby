@@ -3,24 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MeowFlixEmby 设置</title>
+<title>MeowFlixEmby</title>
 <link rel="icon" type="image/png" href="icons/classic.png" id="favicon">
+<script src="theme.js"></script>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="library.css">
 <script src="app.js" defer></script>
+<script src="library.js" defer></script>
 </head>
 <body>
 <header class="top">
-  <img src="icons/classic.png" alt="" class="logo" id="logo">
-  <h1>MeowFlixEmby</h1>
+  <a href="#/home" class="brand"><img src="icons/classic.png" alt="" class="logo" id="logo"><span>MeowFlixEmby</span></a>
+  <nav class="mainnav">
+    <a href="#/home" data-route="home">主页</a>
+    <a href="#/movies" data-route="movies">电影</a>
+    <a href="#/tv" data-route="tv">剧集</a>
+    <a href="#/settings" data-route="settings">设置</a>
+  </nav>
+  <form id="search-form" class="search" role="search">
+    <input id="search-input" type="search" placeholder="搜索电影、剧集…" autocomplete="off">
+  </form>
+  <button type="button" id="theme-toggle" class="theme-toggle" title="切换明亮 / 暗色">◐</button>
   <span id="state" class="badge">…</span>
-  <span id="version" class="muted"></span>
 </header>
 
-<main>
+<div id="nowbar" class="nowbar" hidden>
+  <div class="now-title"><span class="muted small">正在本机播放</span> <b id="now-title"></b> <span id="now-time" class="muted small"></span></div>
+  <div class="now-progress"><div id="now-fill"></div></div>
+  <div class="now-actions">
+    <button type="button" data-cmd="PreviousTrack" title="上一集">⏮</button>
+    <button type="button" data-cmd="PlayPause" title="暂停 / 继续">⏯</button>
+    <button type="button" data-cmd="Stop" title="停止">⏹</button>
+    <button type="button" data-cmd="NextTrack" title="下一集">⏭</button>
+  </div>
+</div>
+
+<main id="view-library" class="library"></main>
+
+<main id="view-settings" hidden>
   <section id="status-card" class="card">
     <div id="status-msg"></div>
     <ul id="status-notes" class="notes"></ul>
-    <div class="muted small">配置文件：<code id="cfg-path"></code></div>
+    <div class="muted small">版本 <span id="version"></span> · 配置文件：<code id="cfg-path"></code></div>
+  </section>
+
+  <section id="install-card" class="card" hidden>
+    <h2>运行方式</h2>
+    <p class="muted small" id="install-current"></p>
+    <div id="install-rows"></div>
+    <div id="install-msg"></div>
   </section>
 
   <section id="update-card" class="card">

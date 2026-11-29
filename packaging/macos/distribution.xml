@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- productbuild distribution for the MeowFlixEmby .pkg. @VERSION@ is
+     replaced at build time (see .github/workflows/release.yml). -->
+<installer-gui-script minSpecVersion="2">
+    <title>MeowFlixEmby</title>
+    <options customize="never" require-scripts="false" hostArchitectures="x86_64,arm64"/>
+    <domains enable_localSystem="true"/>
+    <welcome file="welcome.html" mime-type="text/html"/>
+    <conclusion file="conclusion.html" mime-type="text/html"/>
+    <choices-outline>
+        <line choice="default">
+            <line choice="com.easytidy.meowflix"/>
+        </line>
+    </choices-outline>
+    <choice id="default"/>
+    <choice id="com.easytidy.meowflix" visible="false">
+        <pkg-ref id="com.easytidy.meowflix"/>
+    </choice>
+    <pkg-ref id="com.easytidy.meowflix" version="@VERSION@" onConclusion="none">meowflix-component.pkg</pkg-ref>
+</installer-gui-script>

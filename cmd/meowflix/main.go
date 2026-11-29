@@ -1,13 +1,13 @@
 // Command meowflix is the standalone entry point for the MeowFlixEmby daemon.
 //
 // It runs in the foreground by default, supervised by internal/daemon (config
-// hot reload, local settings page, tray icon, update checks). Started with no
-// arguments at all (double-clicked), it opens the settings page of the daemon
-// already running for meowflix.yaml next to the exe, or starts one and opens
-// the page. On Windows it can also install and run
-// as a Windows service via the -service flag (install|uninstall|start|stop|
-// status|run); when launched by the Service Control Manager it detects that and
-// runs under the SCM automatically.
+// hot reload, local settings page, tray icon, update checks). With -settings,
+// or started with no arguments at all (double-clicked, which uses
+// meowflix.yaml next to the exe), it opens the settings page of the instance
+// already running for that config, or starts one and opens the page. On
+// Windows it can also install and run as a Windows service via the -service
+// flag (install|uninstall|start|stop|status|run); when launched by the
+// Service Control Manager it detects that and runs under the SCM.
 package main
 
 import (
@@ -21,6 +21,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"syscall"
+	"time"
 
 	"github.com/EasyTidy/MeowFlixEmby/internal/daemon"
 	"github.com/EasyTidy/MeowFlixEmby/internal/instance"
@@ -35,12 +36,12 @@ var (
 
 func main() {
 	cfgPath := flag.String("config", "meowflix.yaml", "path to config file")
-	svcAction := flag.String("service", "", "Windows service control: install|uninstall|start|stop|status|run")
+	svcAction := flag.String("service", "", "Windows service control: install|uninstall|start|stop|status|run (comma-separated runs several)")
 	showVersion := flag.Bool("version", false, "print version and exit")
+	settings := flag.Bool("settings", false, "open the settings page (starts MeowFlixEmby first if it is not running)")
+	after := flag.Int("after", 0, "with -settings: wait for this process to exit and for the new instance to come up")
+	resultFile := flag.String("result-file", "", "write the error text (empty on success) to this file (elevated helper)")
 	flag.Parse()
-	// No arguments at all means meowflix.exe was double-clicked (every
-	// scripted start passes -config): open the settings page.
-	doubleClick := len(os.Args) == 1
 
 	if *showVersion {
 		fmt.Printf("meowflix %s (commit %s, built %s)\n", version, commit, buildDate)
@@ -53,9 +54,11 @@ func main() {
 	if p, err := filepath.Abs(*cfgPath); err == nil {
 		absCfg = p
 	}
-	if doubleClick {
-		// A shortcut's "Start in" may differ from the exe directory, where
-		// the double-click user keeps meowflix.yaml.
+	// No arguments at all means meowflix.exe was double-clicked (every
+	// scripted start passes -config): open the settings page for the
+	// meowflix.yaml next to the exe (a shortcut's "Start in" may differ).
+	if len(os.Args) == 1 {
+		*settings = true
 		if exe, err := os.Executable(); err == nil {
 			absCfg = filepath.Join(filepath.Dir(exe), "meowflix.yaml")
 		}
@@ -64,6 +67,7 @@ func main() {
 	// On Windows, handle service control / SCM-managed execution. On other
 	// platforms this returns handled=false unless a -service action was given.
 	if handled, err := runService(absCfg, *svcAction); handled {
+		writeResult(*resultFile, err)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "service:", err)
 			os.Exit(1)
@@ -71,7 +75,14 @@ func main() {
 		return
 	}
 
-	if doubleClick {
+	if *settings {
+		if *after > 0 {
+			if err := openAfterHandover(absCfg, *after); err != nil {
+				notify(err.Error())
+				os.Exit(1)
+			}
+			return
+		}
 		// Already running (console, autostart or service)? Just open its page.
 		err := instance.OpenSettings(context.Background(), absCfg)
 		if err == nil {
@@ -83,13 +94,50 @@ func main() {
 		}
 	}
 
-	if err := runConsole(absCfg, doubleClick); err != nil {
+	if err := runConsole(absCfg, *settings); err != nil {
 		slog.Error("fatal", slog.String("err", err.Error()))
-		if doubleClick {
+		if *settings {
 			notify(err.Error())
 		}
 		os.Exit(1)
 	}
+}
+
+// openAfterHandover waits for process pid (the instance handing over, e.g.
+// to the Windows service) to exit, then opens the new instance's settings
+// page as soon as it is up. It never starts an instance itself.
+func openAfterHandover(cfgPath string, pid int) error {
+	deadline := time.Now().Add(30 * time.Second)
+	for instance.Alive(pid) && time.Now().Before(deadline) {
+		time.Sleep(300 * time.Millisecond)
+	}
+	deadline = time.Now().Add(45 * time.Second)
+	for {
+		err := instance.OpenSettings(context.Background(), cfgPath)
+		if err == nil {
+			return nil
+		}
+		if time.Now().After(deadline) {
+			if errors.Is(err, instance.ErrNotRunning) {
+				return errors.New("MeowFlixEmby 没有在 45 秒内启动，请检查服务状态或日志")
+			}
+			return err
+		}
+		time.Sleep(time.Second)
+	}
+}
+
+// writeResult reports an elevated helper's outcome to the process that
+// started it (install.RunElevated).
+func writeResult(path string, err error) {
+	if path == "" {
+		return
+	}
+	msg := ""
+	if err != nil {
+		msg = err.Error()
+	}
+	_ = os.WriteFile(path, []byte(msg), 0o600)
 }
 
 // buildInfo is the injected version metadata.

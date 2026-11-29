@@ -12,7 +12,9 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"github.com/EasyTidy/MeowFlixEmby/internal/install"
 	"github.com/EasyTidy/MeowFlixEmby/internal/update"
+	"github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"
 )
 
 type fakeBackend struct {
@@ -27,6 +29,13 @@ func (f *fakeBackend) CheckUpdate(context.Context) (*update.Result, error) {
 	return &update.Result{}, nil
 }
 func (f *fakeBackend) InstallUpdate(context.Context) error { return nil }
+func (f *fakeBackend) Library() mediaserver.Browser        { return nil }
+func (f *fakeBackend) Player() Player                      { return nil }
+func (f *fakeBackend) InstallStatus() install.Status       { return install.Status{} }
+func (f *fakeBackend) IsService() bool                     { return false }
+func (f *fakeBackend) InstallAction(context.Context, string) (string, error) {
+	return "", nil
+}
 
 var client *http.Client
 
@@ -194,5 +203,16 @@ func TestLaunchKey(t *testing.T) {
 	code, body := launch(auth.Key())
 	if code != 200 || !strings.Contains(body, "/login?t=") {
 		t.Fatalf("launch: %d %s", code, body)
+	}
+}
+
+func TestSafeFragment(t *testing.T) {
+	for in, want := range map[string]string{
+		"#/settings": "#/settings", "#/item/82827": "#/item/82827",
+		"": "", "//evil.example": "", "https://evil.example": "", "#evil": "", "/x": "",
+	} {
+		if got := safeFragment(in); got != want {
+			t.Errorf("safeFragment(%q) = %q, want %q", in, got, want)
+		}
 	}
 }

@@ -94,16 +94,18 @@ MeowFlixEmby 是一个常驻守护进程，通过 WebSocket 将自己注册为 E
 
 ### 下载预编译包（推荐）
 
-从 [Releases](https://github.com/EasyTidy/MeowFlixEmby/releases) 页面下载对应平台的压缩包：
+从 [Releases](https://github.com/EasyTidy/MeowFlixEmby/releases) 页面下载。每个平台都有安装包和压缩包两种：
 
-| 平台 | 文件 |
-|:---|:---|
-| Windows x64 | `meowflix_<版本>_windows_amd64.zip` |
-| Windows ARM64 | `meowflix_<版本>_windows_arm64.zip` |
-| Linux x64 | `meowflix_<版本>_linux_amd64.tar.gz` |
-| macOS x64 | `meowflix_<版本>_darwin_amd64.tar.gz` |
+| 平台 | 安装包 | 压缩包（解压即用） |
+|:---|:---|:---|
+| Windows x64 / ARM64 | `meowflix_<版本>_windows_<arch>_setup.exe` | `meowflix_<版本>_windows_<arch>.zip` |
+| Linux x64 / ARM64 | `meowflix_<版本>_linux_<arch>.deb` / `.rpm` | `meowflix_<版本>_linux_<arch>.tar.gz` |
+| macOS（Intel + Apple 芯片） | `meowflix_<版本>_darwin_universal.pkg` | `meowflix_<版本>_darwin_<arch>.tar.gz` |
 
-解压到固定目录（如 Windows 上 `C:\meowflix`，Linux/macOS 上 `~/meowflix`）。
+- **Windows 安装包**：安装到当前用户目录 `%LOCALAPPDATA%\Programs\MeowFlixEmby`，不需要管理员权限，可选创建桌面快捷方式；卸载时保留配置文件。
+- **Linux / macOS 安装包**：系统级安装到 `/usr/bin` 或 `/usr/local/bin`，程序内自动更新无法替换，请用新版安装包升级。
+- 安装包均未签名：Windows 会出现 SmartScreen 提示（点「更多信息 → 仍要运行」）；macOS 需右键「打开」，或在「系统设置 → 隐私与安全性」中允许。
+- 压缩包解压到固定目录（如 Windows 上 `C:\meowflix`，Linux/macOS 上 `~/meowflix`）。
 
 > **Windows 用户：** 看 👉 [新手入门指南（Windows）](docs/zh-CN/Getting-Started-Windows.md)，全程双击即可，无需敲命令。
 
@@ -172,6 +174,7 @@ scripts/build.sh all      # windows/linux/darwin, amd64 + arm64
 | 产物 | 说明 |
 |:---|:---|
 | **可执行文件** | windows/linux/darwin × amd64/arm64。Windows `.zip`，其余 `.tar.gz` |
+| **安装包** | Windows NSIS `_setup.exe`、Linux `.deb`/`.rpm`（nfpm）、macOS 通用 `.pkg`（pkgbuild）。定义在 `packaging/`，本地可用 `scripts/package.sh` |
 | **FFI 共享库** | CGO 构建 `.dll` / `.so` / `.dylib` + 头文件 |
 | **校验和** | `SHA256SUMS.txt` |
 

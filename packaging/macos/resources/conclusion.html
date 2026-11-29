@@ -1,0 +1,16 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head>
+<body style="font-family: -apple-system, 'PingFang SC', sans-serif; font-size: 13px">
+<h2>安装完成</h2>
+<p>1. 创建配置文件：</p>
+<pre>mkdir -p ~/Library/Application\ Support/meowflix
+cp /usr/local/share/meowflix/meowflix.example.yaml \
+   ~/Library/Application\ Support/meowflix/meowflix.yaml</pre>
+<p>2. 编辑其中的服务器地址、用户名、密码和播放器路径。</p>
+<p>3. 前台运行：</p>
+<pre>meowflix -config ~/Library/Application\ Support/meowflix/meowflix.yaml</pre>
+<p>4. 登录后自动运行（可选）：把 <code>/usr/local/share/meowflix/com.easytidy.meowflix.plist</code>
+复制到 <code>~/Library/LaunchAgents/</code>，把其中的 <code>YOURNAME</code> 改成你的用户名，然后执行
+<code>launchctl load ~/Library/LaunchAgents/com.easytidy.meowflix.plist</code>。</p>
+<p>详细说明和卸载方法见 <code>/usr/local/share/meowflix/README-macOS.txt</code>。</p>
+</body></html>

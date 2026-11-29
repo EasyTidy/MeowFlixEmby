@@ -1,0 +1,5 @@
+# Installer scripts run on Linux/macOS build machines: keep LF endings.
+*.sh            text eol=lf
+macos/scripts/* text eol=lf
+*.service       text eol=lf
+*.yaml          text eol=lf

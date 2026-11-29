@@ -69,7 +69,8 @@ jobs:
           # double-click never open deploy\windows\.
           if [ "${{ matrix.goos }}" = "windows" ]; then
             cp deploy/windows/*.bat "$STAGE/"
-            cp "docs/00-新手入门指南.md" "$STAGE/"
+            cp docs/zh-CN/Getting-Started-Windows.md "$STAGE/新手入门指南.md"
+            cp docs/Getting-Started-Windows.md "$STAGE/Getting-Started-Windows.md"
           fi
           mkdir -p out
           if [ "${{ matrix.goos }}" = "windows" ]; then
@@ -147,11 +148,159 @@ jobs:
           retention-days: 1
 
   # ---------------------------------------------------------------------------
+  # Installers. Each one repackages the archive built by `binaries`, so the
+  # installed meowflix binary is byte-for-byte the one in the .zip/.tar.gz
+  # (which the in-app updater downloads). The archives themselves are left
+  # untouched.
+  # ---------------------------------------------------------------------------
+
+  # Windows setup.exe (NSIS, per-user, no admin). makensis runs on Linux, so
+  # both architectures cross-build here.
+  installer-windows:
+    name: Installer (windows/${{ matrix.goarch }})
+    needs: binaries
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        goarch: [amd64, arm64]
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install NSIS
+        run: sudo apt-get update && sudo apt-get install -y nsis
+
+      - uses: actions/download-artifact@v6
+        with:
+          name: binary-windows-${{ matrix.goarch }}
+          path: dl
+
+      - name: Build setup.exe
+        env:
+          TAG: ${{ github.ref_name }}
+          ARCH: ${{ matrix.goarch }}
+          LC_ALL: C.UTF-8 # the archive holds Chinese .bat names
+        run: |
+          NAME="meowflix_${TAG}_windows_${ARCH}"
+          unzip -q "dl/${NAME}.zip" -d stage
+          SRC="$PWD/stage/${NAME}"
+          cp internal/tray/icons/classic.ico "$SRC/meowflix.ico"
+          # VIProductVersion needs exactly four numeric parts: v1.0.2.0725 -> 1.0.2.725
+          NUMVER=$(echo "${TAG#v}" | sed 's/[-+].*//' | awk -F. '{for(i=1;i<=4;i++) printf "%s%d", (i>1?".":""), $i+0}')
+          mkdir -p out
+          makensis -INPUTCHARSET UTF8 \
+            -DVERSION="$TAG" -DNUMVERSION="$NUMVER" -DARCH="$ARCH" \
+            -DSRCDIR="$SRC" -DOUTFILE="$PWD/out/${NAME}_setup.exe" \
+            packaging/windows/meowflix.nsi
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: installer-windows-${{ matrix.goarch }}
+          path: out/*
+          retention-days: 1
+
+  # Linux .deb + .rpm (nfpm).
+  installer-linux:
+    name: Installer (linux/${{ matrix.goarch }})
+    needs: binaries
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        goarch: [amd64, arm64]
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
+      - name: Install nfpm
+        run: go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.49.0
+
+      - uses: actions/download-artifact@v6
+        with:
+          name: binary-linux-${{ matrix.goarch }}
+          path: dl
+
+      - name: Build .deb and .rpm
+        env:
+          TAG: ${{ github.ref_name }}
+          ARCH: ${{ matrix.goarch }}
+        run: |
+          NAME="meowflix_${TAG}_linux_${ARCH}"
+          mkdir -p stage out
+          tar -xzf "dl/${NAME}.tar.gz" -C stage
+          mkdir -p dist/nfpm && cp "stage/${NAME}/meowflix" dist/nfpm/meowflix
+          export PKG_ARCH="$ARCH"
+          # dpkg/rpm versions: drop the "v"; "~" marks a pre-release (sorts first).
+          export PKG_VERSION=$(echo "${TAG#v}" | tr '-' '~')
+          nfpm pkg --config packaging/linux/nfpm.yaml --packager deb --target "out/${NAME}.deb"
+          nfpm pkg --config packaging/linux/nfpm.yaml --packager rpm --target "out/${NAME}.rpm"
+          ls -la out
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: installer-linux-${{ matrix.goarch }}
+          path: out/*
+          retention-days: 1
+
+  # macOS .pkg (pkgbuild/productbuild only exist on macOS). One universal
+  # package: lipo merges the amd64 and arm64 binaries, so users need not pick.
+  installer-macos:
+    name: Installer (darwin/universal)
+    needs: binaries
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: binary-darwin-*
+          merge-multiple: true
+          path: dl
+
+      - name: Build .pkg
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir -p stage build out root/usr/local/bin root/usr/local/share/meowflix
+          for arch in amd64 arm64; do
+            tar -xzf "dl/meowflix_${TAG}_darwin_${arch}.tar.gz" -C stage
+          done
+          lipo -create -output root/usr/local/bin/meowflix \
+            "stage/meowflix_${TAG}_darwin_amd64/meowflix" \
+            "stage/meowflix_${TAG}_darwin_arm64/meowflix"
+          lipo -info root/usr/local/bin/meowflix
+          chmod 0755 root/usr/local/bin/meowflix
+          cp configs/meowflix.example.yaml README.md CHANGELOG.md LICENSE \
+             deploy/launchd/com.easytidy.meowflix.plist \
+             packaging/macos/README-macOS.txt \
+             root/usr/local/share/meowflix/
+          chmod 0755 packaging/macos/scripts/postinstall
+          PKGVER="${TAG#v}"
+          pkgbuild --root root --install-location / \
+            --identifier com.easytidy.meowflix --version "$PKGVER" \
+            --scripts packaging/macos/scripts \
+            build/meowflix-component.pkg
+          sed "s/@VERSION@/${PKGVER}/" packaging/macos/distribution.xml > build/distribution.xml
+          productbuild --distribution build/distribution.xml \
+            --resources packaging/macos/resources --package-path build \
+            "out/meowflix_${TAG}_darwin_universal.pkg"
+          ls -la out
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: installer-darwin-universal
+          path: out/*
+          retention-days: 1
+
+  # ---------------------------------------------------------------------------
   # Collect every artifact and publish a GitHub Release for the tag.
   # ---------------------------------------------------------------------------
   release:
     name: Publish release
-    needs: [binaries, ffi]
+    needs: [binaries, ffi, installer-windows, installer-linux, installer-macos]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -164,7 +313,8 @@ jobs:
       - name: Collect and checksum
         run: |
           mkdir -p release
-          find artifacts -type f \( -name '*.zip' -o -name '*.tar.gz' \) -exec cp {} release/ \;
+          find artifacts -type f \( -name '*.zip' -o -name '*.tar.gz' \
+            -o -name '*_setup.exe' -o -name '*.deb' -o -name '*.rpm' -o -name '*.pkg' \) -exec cp {} release/ \;
           (cd release && sha256sum * > SHA256SUMS.txt)
           ls -la release
 

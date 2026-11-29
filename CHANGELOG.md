@@ -4,6 +4,30 @@
 
 ## [Unreleased]
 
+### 媒体库界面、运行方式管理与安装包
+
+#### Added
+- **媒体库界面**：新增「主页 / 电影 / 剧集」、详情页和搜索。主页含继续观看、接下来、各库最新添加；
+  详情页含季/集列表、观看进度、演职人员。点播放在本机播放器播放，剧集自动排入整季队列；
+  顶部「正在播放」条可暂停/停止/上下集。新增 `mediaserver.Browser`（`pkg/mediaserver/emby/browse.go`），
+  图片经 `/api/library/image` 转发。
+- **运行方式管理**（Windows，`internal/install`）：设置页可开启/关闭开机自启，安装/启动/停止/卸载
+  Windows 服务（UAC 提权，`-service install,start` 一次完成），创建/删除桌面快捷方式。
+  从普通进程切换到服务时自动交接（服务等待旧进程退出），服务就绪后重新打开设置页。
+- **明亮 / 暗色风格**：新配置项 `ui.theme`（`auto` 跟随系统 / `light` / `dark`），设置页和媒体库都随之切换；
+  右上角 ◐ 按钮可在当前窗口临时切换。
+- **`-settings` 参数**：打开设置页，未运行则先启动；桌面快捷方式使用它。
+- **安装包**（`packaging/`，`release.yml` 新增三个任务）：Windows NSIS `_setup.exe`（按用户安装、免管理员）、
+  Linux `.deb` / `.rpm`（nfpm）、macOS 通用 `.pkg`（pkgbuild）。本地脚本 `scripts/package.sh`。
+
+#### Changed
+- 设置页改用 Edge / Chrome 的应用窗口打开（无地址栏），找不到时退回默认浏览器。
+- 同一配置只运行一个实例：控制台启动时发现已有实例会退出（双击则打开它的设置页）；服务会等旧实例退出后接管。
+
+#### Fixed
+- 发版流程改为复制已改名的新手指南（`docs/00-新手入门指南.md` → `docs/zh-CN/Getting-Started-Windows.md`），
+  修复 v1.1.2.1129 打包失败。
+
 ### 设置页、托盘、热加载与自动更新
 
 #### Added

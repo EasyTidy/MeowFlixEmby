@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"time"
@@ -83,6 +84,28 @@ func Remove(cfgPath string, pid int) {
 	}
 }
 
+// Running returns the record of another live daemon for cfgPath, or nil.
+// A live pid whose settings page no longer answers is treated as stale
+// (the pid was reused after a crash).
+func Running(cfgPath string) *Record {
+	rec, err := Read(cfgPath)
+	if err != nil || rec.PID == os.Getpid() || !Alive(rec.PID) {
+		return nil
+	}
+	if rec.URL != "" {
+		u, perr := url.Parse(rec.URL)
+		if perr != nil {
+			return nil
+		}
+		conn, derr := net.DialTimeout("tcp", u.Host, time.Second)
+		if derr != nil {
+			return nil
+		}
+		conn.Close()
+	}
+	return rec
+}
+
 // ErrNotRunning means no daemon is running for the config file.
 var ErrNotRunning = errors.New("instance: not running")
 
@@ -113,7 +136,7 @@ func OpenSettings(ctx context.Context, cfgPath string) error {
 	if err != nil {
 		return fmt.Errorf("MeowFlix 已在运行（PID %d），但无法连接设置页：%w", rec.PID, err)
 	}
-	return ui.Open(link)
+	return ui.OpenApp(link)
 }
 
 func requestLogin(ctx context.Context, rec *Record) (string, error) {

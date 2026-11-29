@@ -25,7 +25,10 @@ import (
 	"time"
 
 	"github.com/EasyTidy/MeowFlixEmby/internal/config"
+	"github.com/EasyTidy/MeowFlixEmby/internal/install"
 	"github.com/EasyTidy/MeowFlixEmby/internal/update"
+	"github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"
+	"github.com/EasyTidy/MeowFlixEmby/pkg/playback"
 )
 
 //go:embed web
@@ -33,21 +36,24 @@ var webFS embed.FS
 
 // Status is the daemon state shown on the page.
 type Status struct {
-	Version        string         `json:"version"`
-	Commit         string         `json:"commit"`
-	BuildDate      string         `json:"build_date"`
-	ConfigPath     string         `json:"config_path"`
-	State          string         `json:"state"` // starting | running | retrying | config_error | stopped
-	Error          string         `json:"error,omitempty"`
-	Playing        bool           `json:"playing"`
-	PendingReload  bool           `json:"pending_reload"`
-	PendingRestart bool           `json:"pending_restart"`
-	Notes          []string       `json:"notes,omitempty"`
-	EnvOverrides   []string       `json:"env_overrides,omitempty"`
-	Icon           string         `json:"icon"` // logo style in use
-	Update         *update.Result `json:"update,omitempty"`
-	UpdateError    string         `json:"update_error,omitempty"`
-	Updating       bool           `json:"updating"`
+	Version        string               `json:"version"`
+	Commit         string               `json:"commit"`
+	BuildDate      string               `json:"build_date"`
+	ConfigPath     string               `json:"config_path"`
+	State          string               `json:"state"` // starting | running | retrying | config_error | stopped
+	Error          string               `json:"error,omitempty"`
+	Playing        bool                 `json:"playing"`
+	PendingReload  bool                 `json:"pending_reload"`
+	PendingRestart bool                 `json:"pending_restart"`
+	Notes          []string             `json:"notes,omitempty"`
+	EnvOverrides   []string             `json:"env_overrides,omitempty"`
+	Icon           string               `json:"icon"`      // logo style in use
+	Theme          string               `json:"theme"`     // ui.theme: auto | light | dark
+	Connected      bool                 `json:"connected"` // authenticated with the media server
+	NowPlaying     *playback.NowPlaying `json:"now_playing,omitempty"`
+	Update         *update.Result       `json:"update,omitempty"`
+	UpdateError    string               `json:"update_error,omitempty"`
+	Updating       bool                 `json:"updating"`
 }
 
 // Backend is what the page controls; the daemon implements it.
@@ -60,6 +66,16 @@ type Backend interface {
 	CheckUpdate(ctx context.Context) (*update.Result, error)
 	// InstallUpdate installs the last checked release and schedules a restart.
 	InstallUpdate(ctx context.Context) error
+	// Library is the media server's library, or nil while not connected.
+	Library() mediaserver.Browser
+	// Player drives local playback.
+	Player() Player
+	// InstallStatus reports the start methods (autostart, service, shortcut).
+	InstallStatus() install.Status
+	// IsService reports whether this process is the Windows service.
+	IsService() bool
+	// InstallAction changes a start method and returns a message for the user.
+	InstallAction(ctx context.Context, action string) (string, error)
 }
 
 // Server is a running settings page.
@@ -157,6 +173,7 @@ func (h *handler) routes() http.Handler {
 	mux.HandleFunc("POST /api/reload", h.reload)
 	mux.HandleFunc("POST /api/update/check", h.checkUpdate)
 	mux.HandleFunc("POST /api/update/install", h.installUpdate)
+	h.libraryRoutes(mux)
 	mux.HandleFunc("GET /login", h.login)
 	mux.HandleFunc("POST /api/launch", h.launch)
 	return h.guard(h.requireSession(mux))
@@ -165,7 +182,7 @@ func (h *handler) routes() http.Handler {
 // public paths work without a session: the login exchange and what the
 // "locked" page needs to render.
 func public(path string) bool {
-	return path == "/login" || path == "/api/launch" || path == "/style.css" || strings.HasPrefix(path, "/icons/")
+	return path == "/login" || path == "/api/launch" || path == "/style.css" || path == "/theme.js" || strings.HasPrefix(path, "/icons/")
 }
 
 // requireSession lets requests through only with a session cookie.
@@ -192,7 +209,7 @@ func (h *handler) validSession(r *http.Request) bool {
 
 const lockedPage = `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><title>MeowFlixEmby 设置</title>
-<link rel="icon" type="image/png" href="icons/classic.png"><link rel="stylesheet" href="style.css"></head>
+<link rel="icon" type="image/png" href="icons/classic.png"><script src="theme.js"></script><link rel="stylesheet" href="style.css"></head>
 <body><main class="locked"><img src="icons/classic.png" alt="" width="72" height="72">
 <h2>请从程序打开设置页</h2>
 <p>双击 <b>meowflix.exe</b>，或在托盘图标菜单中选择「打开设置」。</p>
@@ -217,7 +234,17 @@ func (h *handler) login(w http.ResponseWriter, r *http.Request) {
 		SameSite: http.SameSiteStrictMode,
 		MaxAge:   int(sessionTTL.Seconds()),
 	})
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	http.Redirect(w, r, "/"+safeFragment(r.URL.Query().Get("next")), http.StatusSeeOther)
+}
+
+// safeFragment returns next as a "#/route" fragment when it is one, so a
+// login link can land on a page (e.g. the tray's "open settings"); anything
+// else (other paths, schemes, hosts) is dropped.
+func safeFragment(next string) string {
+	if !strings.HasPrefix(next, "#/") || strings.ContainsAny(next, "\r\n") {
+		return ""
+	}
+	return next
 }
 
 // launch hands a login link to another local process that proves it can read
@@ -240,7 +267,9 @@ func (h *handler) guard(next http.Handler) http.Handler {
 		w.Header().Set("X-Frame-Options", "DENY")
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'")
-		w.Header().Set("Cache-Control", "no-store")
+		if !strings.HasPrefix(r.URL.Path, "/api/library/image/") {
+			w.Header().Set("Cache-Control", "no-store")
+		}
 		if !h.hosts[strings.ToLower(r.Host)] {
 			http.Error(w, "forbidden host", http.StatusForbidden)
 			return
