@@ -4,6 +4,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -12,7 +13,7 @@ import (
 	"golang.org/x/sys/windows/svc"
 	"golang.org/x/sys/windows/svc/mgr"
 
-	"github.com/EasyTidy/MeowFlixEmby/internal/app"
+	"github.com/EasyTidy/MeowFlixEmby/internal/daemon"
 )
 
 const serviceName = "MeowFlixEmby"
@@ -60,15 +61,12 @@ func (m *meowflixService) Execute(_ []string, r <-chan svc.ChangeRequest, change
 	const accepted = svc.AcceptStop | svc.AcceptShutdown
 	changes <- svc.Status{State: svc.StartPending}
 
-	cfg, log, err := loadAndLogger(m.cfgPath)
-	if err != nil {
-		return true, 1
-	}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
+	d := daemon.New(daemon.Options{ConfigPath: m.cfgPath, Mode: daemon.ModeService, Build: buildInfo()})
 	errc := make(chan error, 1)
-	go func() { errc <- app.New(cfg, log, filepath.Dir(m.cfgPath)).Run(ctx) }()
+	go func() { errc <- d.Run(ctx) }()
 
 	changes <- svc.Status{State: svc.Running, Accepts: accepted}
 	for {
@@ -86,8 +84,13 @@ func (m *meowflixService) Execute(_ []string, r <-chan svc.ChangeRequest, change
 				}
 				return false, 0
 			}
-		case <-errc:
-			// App exited on its own.
+		case err := <-errc:
+			if errors.Is(err, daemon.ErrRestart) {
+				// An update replaced the executable. Exiting without reporting
+				// "stopped" makes the SCM treat this as a failure and apply
+				// the recovery action (restart after 5s) into the new binary.
+				os.Exit(1)
+			}
 			return false, 0
 		}
 	}

@@ -1,6 +1,10 @@
 // Command meowflix is the standalone entry point for the MeowFlixEmby daemon.
 //
-// It runs in the foreground by default. On Windows it can also install and run
+// It runs in the foreground by default, supervised by internal/daemon (config
+// hot reload, local settings page, tray icon, update checks). Started with no
+// arguments at all (double-clicked), it opens the settings page of the daemon
+// already running for meowflix.yaml next to the exe, or starts one and opens
+// the page. On Windows it can also install and run
 // as a Windows service via the -service flag (install|uninstall|start|stop|
 // status|run); when launched by the Service Control Manager it detects that and
 // runs under the SCM automatically.
@@ -8,18 +12,18 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
-	"io"
 	"log/slog"
 	"os"
+	"os/exec"
 	"os/signal"
 	"path/filepath"
-	"strings"
 	"syscall"
 
-	"github.com/EasyTidy/MeowFlixEmby/internal/app"
-	"github.com/EasyTidy/MeowFlixEmby/internal/config"
+	"github.com/EasyTidy/MeowFlixEmby/internal/daemon"
+	"github.com/EasyTidy/MeowFlixEmby/internal/instance"
 )
 
 // Build metadata, injected via -ldflags "-X main.version=... -X main.commit=... -X main.buildDate=...".
@@ -34,6 +38,9 @@ func main() {
 	svcAction := flag.String("service", "", "Windows service control: install|uninstall|start|stop|status|run")
 	showVersion := flag.Bool("version", false, "print version and exit")
 	flag.Parse()
+	// No arguments at all means meowflix.exe was double-clicked (every
+	// scripted start passes -config): open the settings page.
+	doubleClick := len(os.Args) == 1
 
 	if *showVersion {
 		fmt.Printf("meowflix %s (commit %s, built %s)\n", version, commit, buildDate)
@@ -46,6 +53,13 @@ func main() {
 	if p, err := filepath.Abs(*cfgPath); err == nil {
 		absCfg = p
 	}
+	if doubleClick {
+		// A shortcut's "Start in" may differ from the exe directory, where
+		// the double-click user keeps meowflix.yaml.
+		if exe, err := os.Executable(); err == nil {
+			absCfg = filepath.Join(filepath.Dir(exe), "meowflix.yaml")
+		}
+	}
 
 	// On Windows, handle service control / SCM-managed execution. On other
 	// platforms this returns handled=false unless a -service action was given.
@@ -57,51 +71,68 @@ func main() {
 		return
 	}
 
-	if err := runConsole(absCfg); err != nil {
+	if doubleClick {
+		// Already running (console, autostart or service)? Just open its page.
+		err := instance.OpenSettings(context.Background(), absCfg)
+		if err == nil {
+			return
+		}
+		if !errors.Is(err, instance.ErrNotRunning) {
+			notify(err.Error())
+			os.Exit(1)
+		}
+	}
+
+	if err := runConsole(absCfg, doubleClick); err != nil {
 		slog.Error("fatal", slog.String("err", err.Error()))
+		if doubleClick {
+			notify(err.Error())
+		}
 		os.Exit(1)
 	}
 }
 
-// runConsole runs the daemon in the foreground until interrupted.
-func runConsole(cfgPath string) error {
-	cfg, log, err := loadAndLogger(cfgPath)
-	if err != nil {
-		return err
-	}
+// buildInfo is the injected version metadata.
+func buildInfo() daemon.BuildInfo {
+	return daemon.BuildInfo{Version: version, Commit: commit, Date: buildDate}
+}
+
+// runConsole runs the daemon in the foreground until interrupted. After an
+// update was installed it starts the new executable and exits.
+// openSettings also opens the settings page once it is up (double-click).
+func runConsole(cfgPath string, openSettings bool) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	return app.New(cfg, log, filepath.Dir(cfgPath)).Run(ctx)
+	d := daemon.New(daemon.Options{
+		ConfigPath:   cfgPath,
+		Mode:         daemon.ModeConsole,
+		Build:        buildInfo(),
+		OpenSettings: openSettings,
+	})
+	err := d.Run(ctx)
+	if errors.Is(err, daemon.ErrRestart) {
+		return relaunch(cfgPath)
+	}
+	return err
 }
 
-// loadAndLogger loads config and builds the logger, shared by console and
-// service execution paths.
-func loadAndLogger(cfgPath string) (*config.Config, *slog.Logger, error) {
-	cfg, err := config.Load(cfgPath)
+// relaunch starts the (updated) executable with the same arguments and
+// console. The current process exits right after. A double-click start is
+// relaunched with an explicit -config so the update does not pop up the
+// settings page again.
+func relaunch(cfgPath string) error {
+	exe, err := os.Executable()
 	if err != nil {
-		return nil, nil, fmt.Errorf("load config: %w", err)
+		return fmt.Errorf("restart after update: %w", err)
 	}
-	return cfg, newLogger(cfg.Log), nil
-}
-
-// newLogger builds a structured logger honouring the configured level and,
-// when set, writing to the configured file (falling back to stderr on error).
-func newLogger(c config.LogConfig) *slog.Logger {
-	level := slog.LevelInfo
-	switch strings.ToLower(c.Level) {
-	case "debug":
-		level = slog.LevelDebug
-	case "warn":
-		level = slog.LevelWarn
-	case "error":
-		level = slog.LevelError
+	args := os.Args[1:]
+	if len(args) == 0 {
+		args = []string{"-config", cfgPath}
 	}
-	var w io.Writer = os.Stderr
-	if c.File != "" {
-		if f, err := os.OpenFile(c.File, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600); err == nil {
-			w = f
-		}
+	cmd := exec.Command(exe, args...)
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	if err := cmd.Start(); err != nil {
+		return fmt.Errorf("restart after update: %w", err)
 	}
-	handler := slog.NewTextHandler(w, &slog.HandlerOptions{Level: level})
-	return slog.New(handler)
+	return cmd.Process.Release()
 }

@@ -145,6 +145,105 @@ log:
   mask_sensitive: true         # Mask tokens/domains in log output
 ```
 
+### `ui` — Local Settings Page
+
+```yaml
+ui:
+  enabled: true
+  listen: 127.0.0.1:18096      # loopback addresses only
+```
+
+The settings page has two entry points:
+
+- **Double-click `meowflix.exe`.** If an instance is already running (started by
+  "2-启动.bat", autostart, the Windows service or `-config` on the command line), this only
+  opens its settings page and never starts a second daemon. If none is running, it starts
+  the program the usual way and opens the page. Double-click uses `meowflix.yaml` next to the exe.
+- **Tray menu → 打开设置** (needs `tray.enabled`).
+
+Typing the address into a browser only shows a hint page. Each opening uses a one-time
+link; the browser session then stays valid for 12 hours. How it works: the running daemon
+writes the page address and a random launch key to `.meowflix-instance.json` next to the
+config file, and the double-clicked exe trades the key for a one-time link. Anyone who can
+read that file can already read the config file.
+
+On the page you can edit every setting in the form, or switch to the "YAML 编辑" tab to
+edit the raw file. Changes are validated
+before they are written; saving from the form keeps the comments in your config file.
+If the config file is missing or invalid, the daemon stays up with the settings page
+available so you can fix it.
+
+The page listens on loopback only and rejects requests from other sites (Host and
+Origin checks), so other devices on the LAN cannot reach it.
+
+### `tray` — System Tray Icon
+
+```yaml
+tray:
+  enabled: false               # off by default (as before the tray existed). Windows only; not shown as a service
+  icon: classic                # logo style: classic | screen | line | night
+```
+
+`icon` sets both the tray icon and the settings page icon, and switches as soon as you
+save. You can also pick it under "界面与托盘" on the settings page:
+
+![Logo styles](../assets/logo-styles.png)
+
+| Value | Look |
+|:---|:---|
+| `classic` (default) | White cat head with a play-button face on an orange-red tile |
+| `screen` | A TV screen with cat ears on a purple tile |
+| `line` | White outline cat head on a teal disc |
+| `night` | Golden cat head under stars on dark blue; suits dark taskbars |
+
+Menu: open settings, check for updates / install update, reload config, open log, quit.
+Left-clicking the icon opens the settings page. With the hidden-console autostart, the
+tray is how you quit the program. Disabling the tray at runtime applies immediately;
+enabling it again after that needs a restart.
+
+### `update` — Auto Update
+
+```yaml
+update:
+  enabled: true                # periodic check; first check 1 minute after start
+  auto_install: false          # install new versions automatically
+  interval_hours: 24
+  prerelease: false
+  repo: EasyTidy/MeowFlixEmby
+  api_base: https://api.github.com
+  mirror: ""                   # download mirror, see below
+```
+
+Updates come from GitHub Releases. Install steps: download the archive for this
+platform → verify it against the release's `SHA256SUMS.txt` → run the new binary with
+`-version` → replace the running executable (the old one is kept as `meowflix.exe.old`
+and removed on the next start) → restart. If something is playing, the restart waits
+until playback ends.
+
+`mirror` is for networks where GitHub downloads are slow or blocked. Two forms:
+
+| Form | Example | Request sent |
+|:---|:---|:---|
+| Prefix | `https://ghfast.top/` | `https://ghfast.top/https://github.com/…/meowflix_….zip` |
+| Template | `https://example.com/get?u={url}` | `{url}` is replaced by the original URL |
+
+The mirror only applies to downloads (archive and checksum file). The latest version is
+looked up through `api_base`; if the API fails, the daemon reads the
+`github.com/<repo>/releases/latest` redirect through the mirror instead.
+
+Development builds (`dev` or `git describe` versions) only report new versions and
+never auto-install. As a Windows service, the process exits after updating and the
+service's failure-restart policy starts the new version.
+
+### Config Hot Reload
+
+The daemon checks the config file every second; a saved change applies within about
+2 seconds:
+
+- changes to `log`, `ui`, `tray` and `update` apply immediately without touching the cast session;
+- other changes (server, players, path maps, ...) rebuild the cast session; if something is playing, this waits until playback ends;
+- an invalid new config is rejected and the previous one stays in use; the error shows in the log and on the settings page.
+
 ---
 
 ## Windows: Double-Click Setup (No CLI)

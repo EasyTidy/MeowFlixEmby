@@ -4,6 +4,35 @@
 
 ## [Unreleased]
 
+### 设置页、托盘、热加载与自动更新
+
+#### Added
+- **本地设置页**（`internal/ui`）：入口只有双击 `meowflix.exe` 和托盘菜单；直接输入地址只显示提示页
+  （一次性登录链接 + 会话 Cookie）。双击时若已有实例运行（任意启动方式，含服务），
+  经 `internal/instance`（配置同目录 `.meowflix-instance.json` + 启动密钥）只打开其设置页，
+  否则按原方式启动并打开设置页。表单编辑全部配置，
+  另有 YAML 原文编辑；保存前校验，表单保存保留配置文件注释（`config.Save` 基于 yaml.Node 合并）。
+  只监听回环地址，校验 Host（防 DNS rebinding）与 Origin / Sec-Fetch-Site / JSON
+  Content-Type（防其他网页 CSRF）。新配置段 `ui`。
+- **配置热加载**（`internal/daemon`）：每秒检查配置文件，变更稳定后自动应用。
+  `log`/`ui`/`tray`/`update` 改动即时生效；其余改动重建投放会话，正在播放时延后到播放结束。
+  新配置无效时保留旧配置；配置缺失/无效时不再退出，设置页保持可用。
+  会话异常退出时按 10s → 5min 退避重试。
+- **系统托盘**（`internal/tray`，Windows，基于 `fyne.io/systray`）：打开设置、
+  检查更新 / 安装新版本、重新加载配置、打开日志、退出。新配置段 `tray`，默认关闭（与加入托盘前一致）。
+- **自动更新**（`internal/update`）：查询 GitHub Release（支持四段版本号如 `v1.0.2.0725`），
+  下载本平台压缩包，按 `SHA256SUMS.txt` 校验，试运行 `-version` 后替换可执行文件并重启。
+  `update.mirror` 支持前缀或 `{url}` 模板形式的下载镜像；API 不可用时经
+  `releases/latest` 跳转获取版本。开发版只提示不安装。新配置段 `update`。
+- **Logo 与图标样式**：四种样式 `classic`（经典，默认）/ `screen`（屏幕猫）/ `line`（线条）/
+  `night`（夜猫），由 `tray.icon` 或设置页选择，托盘图标与设置页图标即时切换。
+  图标由 `go run ./tools/genlogo` 生成（SDF 渲染）：托盘 ICO、设置页 PNG、`assets/logo*.png`
+  及预览图 `assets/logo-styles.png`。
+
+#### Changed
+- 控制台与服务模式改由 `internal/daemon` 统一托管；`playback.Controller` 新增 `Active()`，
+  `app.App` 新增 `Playing()`，`App.Run` 会等指令消费者退出（播放器已停止）后再返回。
+
 ### M6 — 打包、服务化与 FFI
 
 #### Added

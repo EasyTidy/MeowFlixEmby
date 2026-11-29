@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.png" width="120" alt="MeowFlixEmby logo">
+</p>
+
 <h1 align="center">
   MeowFlixEmby 🎬
 </h1>
@@ -79,6 +83,9 @@ Automatically picks the best playback path:
 - **Multi-Player** — mpv (full remote), VLC, MPC-HC, PotPlayer, generic
 - **Playback Control** — Pause / Seek / Volume / Mute / Subtitle & Audio Track switching
 - **Auto-Next + Progress Sync** — Next episode at ≥90% completion; progress synced to server
+- **Settings Page** — Double-click `meowflix.exe` or use the tray menu to edit all settings in the browser; if it is already running, double-click just opens the page. Config file changes apply live
+- **System Tray** — Optional Windows tray icon (off by default) with settings / update / reload / quit, four icon styles
+- **Auto Update** — Checks GitHub Releases, verifies SHA256, swaps the binary and restarts; optional download mirror
 - **Cross-Platform Auto-Start** — Windows service / user-level startup, Linux systemd, macOS launchd
 - **Zero Server Changes** — No scripts, no plugins, no server modifications
 - **FFI Embedding** — Compiles to a C shared library for Electron / Tauri / Qt hosts

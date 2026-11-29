@@ -1,4 +1,6 @@
 # MeowFlixEmby 配置示例。复制为 meowflix.yaml 并按需修改。
+# 程序运行中修改并保存本文件会自动生效（无需重启）；正在播放时，
+# 影响播放的改动会等本次播放结束后再应用。
 # 敏感字段可用环境变量覆盖：
 #   MEOWFLIX_SERVER_ADDRESS / MEOWFLIX_USERNAME / MEOWFLIX_PASSWORD / MEOWFLIX_API_KEY
 
@@ -69,3 +71,30 @@ log:
   level: info                             # debug | info | warn | error
   file: ./meowflix.log
   mask_sensitive: true                    # 日志脱敏 token/域名
+
+# 本地设置页：双击 meowflix.exe（已在运行则只打开设置页）或托盘菜单「打开设置」打开，
+# 可修改以上所有设置，保存即生效。直接在浏览器输入地址无法进入。
+# 只能监听本机回环地址（127.0.0.1 / ::1 / localhost）。
+ui:
+  enabled: true
+  listen: 127.0.0.1:18096
+
+# 系统托盘图标（仅 Windows；以服务方式运行时不显示）。
+# 菜单：打开设置 / 检查更新 / 重新加载配置 / 打开日志 / 退出。
+tray:
+  enabled: false                          # 默认不显示，与加入托盘前一致
+  icon: classic                           # 图标样式（托盘 + 设置页）：classic 经典 | screen 屏幕猫 | line 线条 | night 夜猫
+
+# 从 GitHub Release 自动更新。下载内容始终按 SHA256SUMS.txt 校验。
+update:
+  enabled: true                           # 定期检查（启动 1 分钟后首查）
+  auto_install: false                     # 发现新版本后自动安装；空闲（没在播放）时自动重启
+  interval_hours: 24
+  prerelease: false                       # 是否包含预发布版本
+  repo: EasyTidy/MeowFlixEmby
+  api_base: https://api.github.com        # 可换成兼容 GitHub API 的代理
+  # 下载镜像（GitHub 加速）。两种写法：
+  #   前缀：  https://ghfast.top/          → https://ghfast.top/https://github.com/...
+  #   模板：  https://example.com/{url}    → {url} 替换为原始下载地址
+  # 留空直连 GitHub。
+  mirror: ""
