@@ -151,6 +151,7 @@ log:
 ui:
   enabled: true
   listen: 127.0.0.1:18096      # loopback addresses only
+  theme: auto                  # auto (follow the system) | light | dark
 ```
 
 The settings page has two entry points:
@@ -168,7 +169,45 @@ config file, and the double-clicked exe trades the key for a one-time link. Anyo
 read that file can already read the config file.
 
 On the page you can edit every setting in the form, or switch to the "YAML 编辑" tab to
-edit the raw file. Changes are validated
+edit the raw file.
+
+The page has a light and a dark theme, set by `ui.theme` (default: follow the system) or
+under "界面与托盘"; the ◐ button at the top right switches it for the current window.
+
+The page opens in a standalone Edge (or Chrome) app window without an address bar; if
+neither browser is found it falls back to the default browser.
+
+### Library: Home, Movies, TV
+
+The 主页 / 电影 / 剧集 tabs at the top browse your media server, and Play plays on **this
+machine's player** through the same path as "Play On → MeowFlix" in the web client (local
+disk → cloud direct link → server stream), with progress synced back.
+
+- **Home**: continue watching, next up, and the latest additions of each movie / TV library, with a banner for what you are watching.
+- **Movies / TV**: filter by library; sort by date added, release date, name, rating or year.
+- **Detail page**: overview, rating, genres, cast. For series, switch seasons and see per-episode progress; clicking an episode plays from it with the whole season queued (previous/next and auto-next work).
+- The search box finds movies, series and episodes. While something plays, a bar at the top shows progress with pause/stop/previous/next.
+- Images are proxied by the daemon, so the page never sees the server address or token. Browsing needs username + password login (api_key alone cannot browse).
+
+### Start Methods (Windows)
+
+The "运行方式" card on the settings tab manages how MeowFlixEmby starts, with the same
+effect as the scripts in `deploy/windows`:
+
+| Method | What it does | Rights |
+|:---|:---|:---|
+| Autostart | Runs in the background at login (no console window), via the current user's Run key | No admin |
+| Windows service | Runs at boot without login; no tray icon in service mode | Install/start/stop/uninstall show a UAC prompt |
+| Foreground | Double-click `meowflix.exe` or "2-启动.bat"; always available | — |
+
+Use autostart or the service, not both: installing the service removes an autostart entry
+that points at this install. After you install or start the service from a normal
+instance, that instance exits and the service takes over; the settings page reopens once
+the service is up.
+
+The same card can **create a desktop shortcut** "MeowFlixEmby". Double-clicking it opens
+the settings page and starts the program first if needed. It runs
+`meowflix.exe -settings -config <config path>`, and its icon follows `tray.icon`. Changes are validated
 before they are written; saving from the form keeps the comments in your config file.
 If the config file is missing or invalid, the daemon stays up with the settings page
 available so you can fix it.

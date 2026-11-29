@@ -3,6 +3,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"path/filepath"
@@ -19,6 +20,7 @@ import (
 	"github.com/EasyTidy/MeowFlixEmby/pkg/player/mpv"
 	"github.com/EasyTidy/MeowFlixEmby/pkg/player/potplayer"
 	"github.com/EasyTidy/MeowFlixEmby/pkg/player/vlc"
+	"github.com/EasyTidy/MeowFlixEmby/pkg/remote"
 	"github.com/EasyTidy/MeowFlixEmby/pkg/resolver"
 )
 
@@ -28,6 +30,47 @@ type App struct {
 	log      *slog.Logger
 	stateDir string
 	ctrl     atomic.Pointer[playback.Controller]
+	client   atomic.Pointer[emby.Client]
+}
+
+// ErrNotConnected means the app has not (yet) authenticated with the server.
+var ErrNotConnected = errors.New("not connected to the media server")
+
+// Library returns the library browser once authenticated, or nil.
+func (a *App) Library() mediaserver.Browser {
+	if c := a.client.Load(); c != nil {
+		return c
+	}
+	return nil
+}
+
+// Play casts a queue to the local player, like "Play On" from the web client.
+func (a *App) Play(itemIDs []string, startIndex int, startTicks int64) error {
+	c := a.ctrl.Load()
+	if c == nil {
+		return ErrNotConnected
+	}
+	return c.Play(&remote.PlayRequest{
+		ItemIDs: itemIDs, StartIndex: startIndex, StartPositionTick: startTicks, Command: remote.PlayNow,
+	})
+}
+
+// Playstate applies a transport command to local playback.
+func (a *App) Playstate(cmd remote.PlaystateCommand) error {
+	c := a.ctrl.Load()
+	if c == nil {
+		return ErrNotConnected
+	}
+	c.Playstate(cmd)
+	return nil
+}
+
+// NowPlaying describes local playback, or nil when idle.
+func (a *App) NowPlaying() *playback.NowPlaying {
+	if c := a.ctrl.Load(); c != nil {
+		return c.NowPlaying()
+	}
+	return nil
 }
 
 // Playing reports whether a cast is currently being played.
@@ -105,6 +148,8 @@ func (a *App) Run(ctx context.Context) error {
 		return fmt.Errorf("authenticate: %w", err)
 	}
 	a.log.Info("authenticated", slog.String("device_id", deviceID))
+	a.client.Store(client)
+	defer a.client.Store(nil)
 
 	// Assemble the playback controller (resolver + player registry + reporter).
 	controller := playback.New(playback.Options{

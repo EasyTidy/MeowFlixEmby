@@ -167,7 +167,7 @@ func (d *Daemon) openSettings() {
 		d.log.Warn("settings page is not available (disabled by ui.enabled, or failed to start)")
 		return
 	}
-	if err := ui.Open(srv.LoginURL()); err != nil {
+	if err := ui.OpenApp(srv.LoginURL()); err != nil {
 		d.log.Error("open settings page", slog.String("err", err.Error()))
 	}
 }

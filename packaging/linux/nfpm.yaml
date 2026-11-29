@@ -1,0 +1,57 @@
+# nfpm config for the .deb / .rpm packages. Run it from the repository root
+# (content paths are relative to the working directory) with the linux binary
+# copied to dist/nfpm/meowflix: nfpm expands env vars in arch/version but not
+# in content paths, hence the fixed staging path.
+#   PKG_VERSION  package version without the leading "v", "-" replaced by "~"
+#                (e.g. 1.0.2.0725 or 1.3.0~rc.1; "~" sorts before the release
+#                in both dpkg and rpm)
+#   PKG_ARCH     amd64 | arm64 (nfpm maps it to x86_64 / aarch64 for rpm)
+#
+#   cp meowflix dist/nfpm/meowflix
+#   PKG_VERSION=1.2.3 PKG_ARCH=amd64 \
+#     nfpm pkg --config packaging/linux/nfpm.yaml --packager deb --target out/x.deb
+name: meowflix
+arch: ${PKG_ARCH}
+platform: linux
+version: ${PKG_VERSION}
+version_schema: none
+release: "1"
+section: video
+priority: optional
+maintainer: EasyTidy <noreply@github.com>
+vendor: EasyTidy
+homepage: https://github.com/EasyTidy/MeowFlixEmby
+license: MIT
+description: |
+  Casts Emby/Jellyfin web playback ("Play On") to a local player
+  (mpv / VLC / MPC-HC / PotPlayer) and reports progress back to the server.
+  No userscript and no server changes needed.
+
+contents:
+  - src: dist/nfpm/meowflix
+    dst: /usr/bin/meowflix
+    file_info:
+      mode: 0755
+  - src: packaging/linux/meowflix.service
+    dst: /usr/lib/systemd/user/meowflix.service
+    file_info:
+      mode: 0644
+  - src: configs/meowflix.example.yaml
+    dst: /usr/share/doc/meowflix/meowflix.example.yaml
+    file_info:
+      mode: 0644
+  - src: README.md
+    dst: /usr/share/doc/meowflix/README.md
+    file_info:
+      mode: 0644
+  - src: CHANGELOG.md
+    dst: /usr/share/doc/meowflix/CHANGELOG.md
+    file_info:
+      mode: 0644
+  - src: LICENSE
+    dst: /usr/share/doc/meowflix/copyright
+    file_info:
+      mode: 0644
+
+scripts:
+  postinstall: packaging/linux/postinstall.sh

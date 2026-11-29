@@ -1,0 +1,6 @@
+#!/bin/sh
+# Make sure the binary is executable and not quarantined. (The .pkg itself is
+# unsigned, so Gatekeeper may still ask before opening it.)
+chmod 0755 /usr/local/bin/meowflix 2>/dev/null
+xattr -d com.apple.quarantine /usr/local/bin/meowflix 2>/dev/null
+exit 0

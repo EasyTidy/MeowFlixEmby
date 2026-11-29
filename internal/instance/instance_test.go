@@ -13,7 +13,6 @@ import (
 	"testing"
 
 	"github.com/EasyTidy/MeowFlixEmby/internal/ui"
-	"github.com/EasyTidy/MeowFlixEmby/internal/update"
 )
 
 func TestRecordRoundTrip(t *testing.T) {
@@ -54,20 +53,19 @@ func TestOpenSettingsStaleRecord(t *testing.T) {
 	}
 }
 
-type nopBackend struct{ path string }
+type nopBackend struct {
+	ui.Backend // unused methods panic
+	path       string
+}
 
-func (b nopBackend) Status() ui.Status                                   { return ui.Status{} }
-func (b nopBackend) ConfigPath() string                                  { return b.path }
-func (b nopBackend) Reload()                                             {}
-func (b nopBackend) CheckUpdate(context.Context) (*update.Result, error) { return nil, nil }
-func (b nopBackend) InstallUpdate(context.Context) error                 { return nil }
+func (b nopBackend) ConfigPath() string { return b.path }
 
 // The double-clicked exe reads the record and trades the key for a login
 // link that the running daemon's settings server accepts.
 func TestRequestLoginAgainstServer(t *testing.T) {
 	cfg := filepath.Join(t.TempDir(), "meowflix.yaml")
 	auth := ui.NewAuth()
-	srv, err := ui.Start("127.0.0.1:0", nopBackend{cfg}, auth, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	srv, err := ui.Start("127.0.0.1:0", nopBackend{path: cfg}, auth, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if err != nil {
 		t.Fatal(err)
 	}

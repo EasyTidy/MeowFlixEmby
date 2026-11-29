@@ -117,3 +117,14 @@ func TestValidateTrayIcon(t *testing.T) {
 		t.Error("empty icon should mean the default style")
 	}
 }
+
+func TestValidateUITheme(t *testing.T) {
+	for _, th := range append([]string{""}, Themes...) {
+		if err := (UIConfig{Theme: th}).Validate(); err != nil {
+			t.Errorf("theme %q: %v", th, err)
+		}
+	}
+	if err := (UIConfig{Theme: "pink"}).Validate(); err == nil {
+		t.Error("unknown theme should be rejected")
+	}
+}

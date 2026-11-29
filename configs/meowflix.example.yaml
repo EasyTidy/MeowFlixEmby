@@ -78,6 +78,7 @@ log:
 ui:
   enabled: true
   listen: 127.0.0.1:18096
+  theme: auto                             # 界面风格：auto 跟随系统 | light 明亮 | dark 暗色
 
 # 系统托盘图标（仅 Windows；以服务方式运行时不显示）。
 # 菜单：打开设置 / 检查更新 / 重新加载配置 / 打开日志 / 退出。

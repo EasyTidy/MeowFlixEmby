@@ -2,6 +2,7 @@ package playback
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"sync"
 	"time"
@@ -43,6 +44,7 @@ type Controller struct {
 
 	mu      sync.Mutex
 	current *session
+	ctx     context.Context // set by Consume; parent of local Play sessions
 }
 
 // New builds a Controller.
@@ -59,6 +61,9 @@ func New(opts Options) *Controller {
 // Consume reads commands until the channel closes or ctx is cancelled, then
 // stops any in-flight playback. Blocks; run it in a goroutine.
 func (c *Controller) Consume(ctx context.Context, cmds <-chan remote.Command) {
+	c.mu.Lock()
+	c.ctx = ctx
+	c.mu.Unlock()
 	defer c.stopCurrent()
 	for {
 		select {
@@ -166,6 +171,50 @@ func (c *Controller) handleGeneral(req *remote.GeneralRequest) {
 		return
 	}
 	s.control(ctrl)
+}
+
+// ErrNotReady means Consume is not running (the cast session is down).
+var ErrNotReady = errors.New("playback: not connected to the media server")
+
+// Play starts playing a queue locally, the same as a "Play On" cast from the
+// web client (used by the local library UI).
+func (c *Controller) Play(req *remote.PlayRequest) error {
+	c.mu.Lock()
+	ctx := c.ctx
+	c.mu.Unlock()
+	if ctx == nil || ctx.Err() != nil {
+		return ErrNotReady
+	}
+	if len(req.ItemIDs) == 0 {
+		return errors.New("playback: nothing to play")
+	}
+	c.startPlay(ctx, req)
+	return nil
+}
+
+// Playstate applies a transport command (pause, stop, next, ...) locally.
+func (c *Controller) Playstate(cmd remote.PlaystateCommand) {
+	c.handlePlaystate(&remote.PlaystateRequest{Command: cmd})
+}
+
+// NowPlaying describes the active session for the local UI.
+type NowPlaying struct {
+	ItemID     string  `json:"item_id"`
+	Title      string  `json:"title"`
+	Player     string  `json:"player"`
+	Position   float64 `json:"position"` // seconds
+	Duration   float64 `json:"duration"` // seconds
+	QueueIndex int     `json:"queue_index"`
+	QueueLen   int     `json:"queue_len"`
+}
+
+// NowPlaying returns the active session, or nil when idle.
+func (c *Controller) NowPlaying() *NowPlaying {
+	s := c.currentSession()
+	if s == nil {
+		return nil
+	}
+	return s.nowPlaying()
 }
 
 // Active reports whether a playback session is in progress.
