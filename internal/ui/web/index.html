@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeowFlixEmby 设置</title>
+<link rel="icon" type="image/png" href="icons/classic.png" id="favicon">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <img src="icons/classic.png" alt="" class="logo" id="logo">
+  <h1>MeowFlixEmby</h1>
+  <span id="state" class="badge">…</span>
+  <span id="version" class="muted"></span>
+</header>
+
+<main>
+  <section id="status-card" class="card">
+    <div id="status-msg"></div>
+    <ul id="status-notes" class="notes"></ul>
+    <div class="muted small">配置文件：<code id="cfg-path"></code></div>
+  </section>
+
+  <section id="update-card" class="card">
+    <h2>更新</h2>
+    <div id="update-info" class="muted">尚未检查。</div>
+    <div class="row-actions">
+      <button type="button" id="btn-check">检查更新</button>
+      <button type="button" id="btn-install" class="primary" hidden>立即更新</button>
+      <a id="release-link" href="#" target="_blank" rel="noopener noreferrer" hidden>发布页</a>
+    </div>
+    <details id="release-notes" hidden><summary>更新说明</summary><pre></pre></details>
+  </section>
+
+  <nav class="tabs">
+    <button type="button" data-tab="form" class="active">设置</button>
+    <button type="button" data-tab="yaml">YAML 编辑</button>
+  </nav>
+
+  <form id="form" class="tab" autocomplete="off">
+    <div id="parse-error" class="alert" hidden></div>
+    <div id="fields"></div>
+    <div class="savebar">
+      <span id="save-msg"></span>
+      <button type="button" id="btn-reset">撤销修改</button>
+      <button type="submit" class="primary">保存并应用</button>
+    </div>
+  </form>
+
+  <section id="yaml" class="tab" hidden>
+    <p class="muted small">直接编辑配置文件原文（保留注释）。保存前会校验，校验不通过不会写入。</p>
+    <textarea id="yaml-text" spellcheck="false"></textarea>
+    <div class="savebar">
+      <span id="yaml-msg"></span>
+      <button type="button" id="btn-yaml-reload">重新读取</button>
+      <button type="button" id="btn-yaml-save" class="primary">保存并应用</button>
+    </div>
+  </section>
+</main>
+</body>
+</html>

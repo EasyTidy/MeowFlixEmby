@@ -1,0 +1,11 @@
+//go:build !windows
+
+package main
+
+import (
+	"fmt"
+	"os"
+)
+
+// notify prints msg to stderr.
+func notify(msg string) { fmt.Fprintln(os.Stderr, msg) }

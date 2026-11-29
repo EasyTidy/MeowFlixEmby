@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"path/filepath"
+	"sync/atomic"
 
 	"github.com/EasyTidy/MeowFlixEmby/internal/config"
 	"github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"
@@ -26,6 +27,13 @@ type App struct {
 	cfg      *config.Config
 	log      *slog.Logger
 	stateDir string
+	ctrl     atomic.Pointer[playback.Controller]
+}
+
+// Playing reports whether a cast is currently being played.
+func (a *App) Playing() bool {
+	c := a.ctrl.Load()
+	return c != nil && c.Active()
 }
 
 // New assembles an App from validated configuration. stateDir is where small
@@ -109,12 +117,22 @@ func (a *App) Run(ctx context.Context) error {
 		Logger:      a.log,
 	})
 
+	a.ctrl.Store(controller)
+	defer a.ctrl.Store(nil)
+
 	session := client.NewSession(a.log, defaultCapabilities())
 
-	// Consume commands through the controller until the session ends.
-	go controller.Consume(ctx, session.Commands())
+	// Consume commands through the controller until the session ends. Run
+	// waits for it so the player is stopped (and the stop reported) before a
+	// config reload starts the next instance.
+	consumed := make(chan struct{})
+	go func() {
+		defer close(consumed)
+		controller.Consume(ctx, session.Commands())
+	}()
 
 	err = session.Run(ctx)
+	<-consumed
 	a.log.Info("MeowFlixEmby shutting down")
 	if err != nil {
 		return fmt.Errorf("run: %w", err)

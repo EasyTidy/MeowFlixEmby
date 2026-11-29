@@ -251,3 +251,31 @@ func waitForStarts(t *testing.T, srv *mockServer, n int) {
 	}
 	t.Fatalf("expected %d starts, got %v", n, srv.startedItems())
 }
+
+// TestActiveClearsWhenQueueEnds: Active is true while playing and false once
+// the queue finishes on its own (the daemon defers config reloads on it).
+func TestActiveClearsWhenQueueEnds(t *testing.T) {
+	t.Parallel()
+	srv := &mockServer{}
+	fp := &fakePlayer{finalPos: 10, durSec: 100}
+	c := newTestController(srv, fp)
+	if c.Active() {
+		t.Fatal("new controller should be idle")
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	c.dispatch(ctx, remote.Command{Type: remote.CmdPlay, Play: &remote.PlayRequest{
+		ItemIDs: []string{"a"}, Command: remote.PlayNow,
+	}})
+	if !c.Active() {
+		t.Fatal("controller should be active right after a play command")
+	}
+	deadline := time.Now().Add(2 * time.Second)
+	for c.Active() {
+		if time.Now().After(deadline) {
+			t.Fatal("controller still active after the queue ended")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}

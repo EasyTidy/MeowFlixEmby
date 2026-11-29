@@ -115,7 +115,20 @@ func (c *Controller) startPlay(ctx context.Context, req *remote.PlayRequest) {
 	c.current = s
 	c.mu.Unlock()
 
-	go s.run()
+	go func() {
+		s.run()
+		c.clearIfCurrent(s)
+	}()
+}
+
+// clearIfCurrent forgets s once its queue has finished on its own, so Active
+// reports idle. A newer session that replaced s is left alone.
+func (c *Controller) clearIfCurrent(s *session) {
+	c.mu.Lock()
+	if c.current == s {
+		c.current = nil
+	}
+	c.mu.Unlock()
 }
 
 // handlePlaystate applies a transport command to the current session.
@@ -153,6 +166,11 @@ func (c *Controller) handleGeneral(req *remote.GeneralRequest) {
 		return
 	}
 	s.control(ctrl)
+}
+
+// Active reports whether a playback session is in progress.
+func (c *Controller) Active() bool {
+	return c.currentSession() != nil
 }
 
 // currentSession returns the active session, or nil.

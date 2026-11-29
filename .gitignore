@@ -10,6 +10,7 @@
 meowflix.yaml
 meowflix.*.yaml
 .meowflix-device-id
+.meowflix-instance.json
 *.log
 
 # Throwaway dev probes (not committed)

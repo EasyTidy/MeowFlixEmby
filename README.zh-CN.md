@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.png" width="120" alt="MeowFlixEmby logo">
+</p>
+
 <h1 align="center">
   MeowFlixEmby 🎬
 </h1>
@@ -79,6 +83,9 @@ MeowFlixEmby 是一个常驻守护进程，通过 WebSocket 将自己注册为 E
 - **多播放器** — mpv（全遥控）、VLC、MPC-HC、PotPlayer、通用播放器
 - **播放遥控** — 暂停 / 快进 / Seek / 音量 / 静音 / 字幕音轨切换
 - **连播 + 进度回传** — ≥90% 自动下一集，进度同步回服务器
+- **设置页** — 双击 `meowflix.exe` 或托盘菜单打开，网页上修改全部设置；已在运行时双击只打开设置页。改配置文件自动生效，无需重启
+- **系统托盘** — 可选的 Windows 托盘图标（默认关闭）：打开设置 / 检查更新 / 重新加载 / 退出，四种图标样式
+- **自动更新** — 从 GitHub Release 检查并更新，SHA256 校验后替换并重启；可自定义下载镜像
 - **跨平台自启** — Windows 服务 / 开机自启（免管理员）、Linux systemd、macOS launchd
 - **零侵入** — 不修改服务器任何文件，无需油猴脚本
 - **FFI 嵌入** — 可编译为 C 共享库，供 Electron / Tauri / Qt 集成
