@@ -1,4 +1,4 @@
-# systemd user service for the MeowFlixEmby daemon (Linux).
+# systemd user service for the MeowFlix daemon (Linux).
 #
 # Install (per-user, recommended so the player has a desktop session):
 #   mkdir -p ~/.config/systemd/user
@@ -11,8 +11,8 @@
 # Logs: journalctl --user -u meowflix.service -f
 
 [Unit]
-Description=MeowFlixEmby Cast Daemon
-Documentation=https://github.com/EasyTidy/MeowFlixEmby
+Description=MeowFlix Cast Daemon
+Documentation=https://github.com/EasyTidy/MeowFlix
 After=network-online.target
 Wants=network-online.target
 

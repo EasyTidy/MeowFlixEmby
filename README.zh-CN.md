@@ -97,7 +97,7 @@ MeowFlix 是一个常驻守护进程，通过 WebSocket 将自己注册为 Emby/
 
 ### 下载预编译包（推荐）
 
-从 [Releases](https://github.com/EasyTidy/MeowFlixEmby/releases) 页面下载。每个平台都有安装包和压缩包两种：
+从 [Releases](https://github.com/EasyTidy/MeowFlix/releases) 页面下载。每个平台都有安装包和压缩包两种：
 
 | 平台 | 安装包 | 压缩包（解压即用） |
 |:---|:---|:---|
@@ -117,8 +117,8 @@ MeowFlix 是一个常驻守护进程，通过 WebSocket 将自己注册为 Emby/
 需要 [Go 1.25+](https://go.dev/dl/)。
 
 ```bash
-git clone https://github.com/EasyTidy/MeowFlixEmby.git
-cd MeowFlixEmby
+git clone https://github.com/EasyTidy/MeowFlix.git
+cd MeowFlix
 go build ./cmd/meowflix
 ```
 

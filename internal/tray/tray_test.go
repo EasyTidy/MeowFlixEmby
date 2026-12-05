@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/EasyTidy/MeowFlixEmby/internal/config"
+	"github.com/EasyTidy/MeowFlix/internal/config"
 )
 
 // Every selectable style must have an embedded icon (run tools/genlogo).

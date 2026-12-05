@@ -1,4 +1,4 @@
-# systemd USER service for MeowFlixEmby, installed by the .deb/.rpm package.
+# systemd USER service for MeowFlix, installed by the .deb/.rpm package.
 # It is not enabled automatically: it has to run in your own login session so
 # it can open a player window. Per user:
 #
@@ -13,8 +13,8 @@
 # instead of ~/.local/bin.
 
 [Unit]
-Description=MeowFlixEmby Cast Daemon
-Documentation=https://github.com/EasyTidy/MeowFlixEmby
+Description=MeowFlix Cast Daemon
+Documentation=https://github.com/EasyTidy/MeowFlix
 After=network-online.target
 Wants=network-online.target
 

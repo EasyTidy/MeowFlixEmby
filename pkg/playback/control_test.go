@@ -3,8 +3,8 @@ package playback
 import (
 	"testing"
 
-	"github.com/EasyTidy/MeowFlixEmby/pkg/player"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/remote"
+	"github.com/EasyTidy/MeowFlix/pkg/player"
+	"github.com/EasyTidy/MeowFlix/pkg/remote"
 )
 
 func TestMapGeneral(t *testing.T) {

@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/player"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/remote"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/resolver"
+	"github.com/EasyTidy/MeowFlix/pkg/mediaserver"
+	"github.com/EasyTidy/MeowFlix/pkg/player"
+	"github.com/EasyTidy/MeowFlix/pkg/remote"
+	"github.com/EasyTidy/MeowFlix/pkg/resolver"
 )
 
 // --- mock server ---

@@ -11,7 +11,7 @@ import (
 	"os/exec"
 	"sync"
 
-	"github.com/EasyTidy/MeowFlixEmby/pkg/player"
+	"github.com/EasyTidy/MeowFlix/pkg/player"
 )
 
 // Player launches a configured executable. It implements player.Player.

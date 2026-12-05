@@ -11,7 +11,7 @@ import (
 
 	"fyne.io/systray"
 
-	"github.com/EasyTidy/MeowFlixEmby/internal/i18n"
+	"github.com/EasyTidy/MeowFlix/internal/i18n"
 )
 
 var used atomic.Bool

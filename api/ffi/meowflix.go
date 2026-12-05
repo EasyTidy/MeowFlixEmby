@@ -43,8 +43,8 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/EasyTidy/MeowFlixEmby/internal/app"
-	"github.com/EasyTidy/MeowFlixEmby/internal/config"
+	"github.com/EasyTidy/MeowFlix/internal/app"
+	"github.com/EasyTidy/MeowFlix/internal/config"
 )
 
 // version is overridable via -ldflags "-X main.version=...".

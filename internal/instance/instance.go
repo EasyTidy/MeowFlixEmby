@@ -21,8 +21,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/EasyTidy/MeowFlixEmby/internal/i18n"
-	"github.com/EasyTidy/MeowFlixEmby/internal/ui"
+	"github.com/EasyTidy/MeowFlix/internal/i18n"
+	"github.com/EasyTidy/MeowFlix/internal/ui"
 )
 
 // FileName is the record's name, in the config file's directory.

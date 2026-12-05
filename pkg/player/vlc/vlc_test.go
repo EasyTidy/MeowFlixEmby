@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/EasyTidy/MeowFlixEmby/pkg/player"
+	"github.com/EasyTidy/MeowFlix/pkg/player"
 )
 
 // mockVLC serves a minimal /requests/status.xml and records command queries.

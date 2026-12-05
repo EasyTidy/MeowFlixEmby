@@ -98,7 +98,7 @@ Automatically picks the best playback path:
 
 ### Download Prebuilt Binary (Recommended)
 
-Go to the [Releases](https://github.com/EasyTidy/MeowFlixEmby/releases) page. Every platform has an installer and a plain archive:
+Go to the [Releases](https://github.com/EasyTidy/MeowFlix/releases) page. Every platform has an installer and a plain archive:
 
 | Platform | Installer | Archive (extract and run) |
 |:---|:---|:---|
@@ -118,8 +118,8 @@ Go to the [Releases](https://github.com/EasyTidy/MeowFlixEmby/releases) page. Ev
 Requires [Go 1.25+](https://go.dev/dl/).
 
 ```bash
-git clone https://github.com/EasyTidy/MeowFlixEmby.git
-cd MeowFlixEmby
+git clone https://github.com/EasyTidy/MeowFlix.git
+cd MeowFlix
 go build ./cmd/meowflix
 ```
 

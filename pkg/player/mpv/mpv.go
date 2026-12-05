@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/EasyTidy/MeowFlixEmby/pkg/player"
+	"github.com/EasyTidy/MeowFlix/pkg/player"
 )
 
 // observe ids for property-change events.

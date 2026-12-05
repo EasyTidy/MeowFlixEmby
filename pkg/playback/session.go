@@ -6,9 +6,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/player"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/resolver"
+	"github.com/EasyTidy/MeowFlix/pkg/mediaserver"
+	"github.com/EasyTidy/MeowFlix/pkg/player"
+	"github.com/EasyTidy/MeowFlix/pkg/resolver"
 )
 
 // autoNextThreshold is the fraction of runtime past which a natural player exit

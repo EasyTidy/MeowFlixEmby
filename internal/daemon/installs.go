@@ -9,9 +9,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/EasyTidy/MeowFlixEmby/internal/i18n"
-	"github.com/EasyTidy/MeowFlixEmby/internal/install"
-	"github.com/EasyTidy/MeowFlixEmby/internal/tray"
+	"github.com/EasyTidy/MeowFlix/internal/i18n"
+	"github.com/EasyTidy/MeowFlix/internal/install"
+	"github.com/EasyTidy/MeowFlix/internal/tray"
 )
 
 // Start-method management for the settings page (Windows only).

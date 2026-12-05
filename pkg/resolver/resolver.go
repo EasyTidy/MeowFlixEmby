@@ -3,7 +3,7 @@
 // the server. It is the core, backend-agnostic value of MeowFlix.
 package resolver
 
-import "github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"
+import "github.com/EasyTidy/MeowFlix/pkg/mediaserver"
 
 // Method is the chosen playback strategy.
 type Method int

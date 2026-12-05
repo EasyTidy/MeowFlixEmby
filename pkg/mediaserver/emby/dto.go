@@ -1,6 +1,6 @@
 package emby
 
-import "github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"
+import "github.com/EasyTidy/MeowFlix/pkg/mediaserver"
 
 // authResult is the AuthenticateByName response (subset).
 type authResult struct {

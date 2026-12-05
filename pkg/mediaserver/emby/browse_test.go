@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"
+	"github.com/EasyTidy/MeowFlix/pkg/mediaserver"
 )
 
 // Responses trimmed from a live Emby 4.9 server.

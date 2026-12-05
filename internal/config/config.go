@@ -246,7 +246,7 @@ func Default() *Config {
 		Update: UpdateConfig{
 			Enabled:       true,
 			IntervalHours: 24,
-			Repo:          "EasyTidy/MeowFlixEmby",
+			Repo:          "EasyTidy/MeowFlix",
 			APIBase:       "https://api.github.com",
 		},
 	}

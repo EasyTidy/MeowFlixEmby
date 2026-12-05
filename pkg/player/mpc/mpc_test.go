@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/EasyTidy/MeowFlixEmby/pkg/player"
+	"github.com/EasyTidy/MeowFlix/pkg/player"
 )
 
 // mockMPC serves /variables.html and /command.html, recording commands.

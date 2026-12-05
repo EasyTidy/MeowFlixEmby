@@ -93,7 +93,7 @@ update:
   auto_install: false                     # 发现新版本后自动安装；空闲（没在播放）时自动重启
   interval_hours: 24
   prerelease: false                       # 是否包含预发布版本
-  repo: EasyTidy/MeowFlixEmby
+  repo: EasyTidy/MeowFlix
   api_base: https://api.github.com        # 可换成兼容 GitHub API 的代理
   # 下载镜像（GitHub 加速）。两种写法：
   #   前缀：  https://ghfast.top/          → https://ghfast.top/https://github.com/...

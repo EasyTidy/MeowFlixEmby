@@ -24,12 +24,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/EasyTidy/MeowFlixEmby/internal/config"
-	"github.com/EasyTidy/MeowFlixEmby/internal/i18n"
-	"github.com/EasyTidy/MeowFlixEmby/internal/install"
-	"github.com/EasyTidy/MeowFlixEmby/internal/update"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/playback"
+	"github.com/EasyTidy/MeowFlix/internal/config"
+	"github.com/EasyTidy/MeowFlix/internal/i18n"
+	"github.com/EasyTidy/MeowFlix/internal/install"
+	"github.com/EasyTidy/MeowFlix/internal/update"
+	"github.com/EasyTidy/MeowFlix/pkg/mediaserver"
+	"github.com/EasyTidy/MeowFlix/pkg/playback"
 )
 
 //go:embed web

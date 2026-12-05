@@ -6,7 +6,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"
+	"github.com/EasyTidy/MeowFlix/pkg/mediaserver"
 )
 
 // prefix is the API path prefix. Emby historically uses /emby; modern servers

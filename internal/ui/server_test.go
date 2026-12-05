@@ -12,9 +12,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/EasyTidy/MeowFlixEmby/internal/install"
-	"github.com/EasyTidy/MeowFlixEmby/internal/update"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"
+	"github.com/EasyTidy/MeowFlix/internal/install"
+	"github.com/EasyTidy/MeowFlix/internal/update"
+	"github.com/EasyTidy/MeowFlix/pkg/mediaserver"
 )
 
 type fakeBackend struct {

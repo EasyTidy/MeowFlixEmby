@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/EasyTidy/MeowFlixEmby/pkg/player"
+	"github.com/EasyTidy/MeowFlix/pkg/player"
 )
 
 // fakeMPV plays the server side of an mpv IPC connection over a net.Pipe. It

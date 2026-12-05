@@ -1,4 +1,4 @@
-module github.com/EasyTidy/MeowFlixEmby
+module github.com/EasyTidy/MeowFlix
 
 go 1.25.0
 

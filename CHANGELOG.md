@@ -10,6 +10,8 @@
 - 对外名称改为 **MeowFlix（喵影）**，原名 MeowFlixEmby。`meowflix.exe`、`meowflix.yaml`、发布资源名、
   Windows 服务名、安装目录、开机自启项与桌面快捷方式文件名均保持不变，现有安装和自动更新无需迁移。
 - 设置窗口标题、页面标题、托盘提示、日志与各平台安装包文案同步更新。
+- 仓库与 Go 模块路径改为 `github.com/EasyTidy/MeowFlix`；旧地址 `EasyTidy/MeowFlixEmby` 由 GitHub
+  301 跳转。自动更新的默认仓库改名为 `EasyTidy/MeowFlix`，资源文件名不变，老版本客户端仍可更新。
 
 ### 媒体库界面、运行方式管理与安装包
 

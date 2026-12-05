@@ -7,12 +7,12 @@ import (
 	"os"
 	"time"
 
-	"github.com/EasyTidy/MeowFlixEmby/internal/config"
-	"github.com/EasyTidy/MeowFlixEmby/internal/i18n"
-	"github.com/EasyTidy/MeowFlixEmby/internal/instance"
-	"github.com/EasyTidy/MeowFlixEmby/internal/tray"
-	"github.com/EasyTidy/MeowFlixEmby/internal/ui"
-	"github.com/EasyTidy/MeowFlixEmby/internal/update"
+	"github.com/EasyTidy/MeowFlix/internal/config"
+	"github.com/EasyTidy/MeowFlix/internal/i18n"
+	"github.com/EasyTidy/MeowFlix/internal/instance"
+	"github.com/EasyTidy/MeowFlix/internal/tray"
+	"github.com/EasyTidy/MeowFlix/internal/ui"
+	"github.com/EasyTidy/MeowFlix/internal/update"
 )
 
 // ---- settings page ------------------------------------------------------------

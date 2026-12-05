@@ -257,7 +257,7 @@ update:
   auto_install: false          # install new versions automatically
   interval_hours: 24
   prerelease: false
-  repo: EasyTidy/MeowFlixEmby
+  repo: EasyTidy/MeowFlix
   api_base: https://api.github.com
   mirror: ""                   # download mirror, see below
 ```

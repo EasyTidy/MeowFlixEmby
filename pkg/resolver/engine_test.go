@@ -3,7 +3,7 @@ package resolver
 import (
 	"testing"
 
-	"github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"
+	"github.com/EasyTidy/MeowFlix/pkg/mediaserver"
 )
 
 // fakeURLs provides deterministic URLs for HTTP-stream decisions. It satisfies
