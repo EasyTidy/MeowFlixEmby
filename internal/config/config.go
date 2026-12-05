@@ -44,7 +44,12 @@ type UIConfig struct {
 	Enabled bool   `yaml:"enabled" json:"enabled"`
 	Listen  string `yaml:"listen" json:"listen"` // loopback host:port, e.g. 127.0.0.1:18096
 	Theme   string `yaml:"theme" json:"theme"`   // auto | light | dark; empty = auto
+	// Language of the settings page and tray menu: auto (system) | zh | en.
+	Language string `yaml:"language" json:"language"`
 }
+
+// Languages are the ui.language values; "auto" follows the system.
+var Languages = []string{"auto", "zh", "en"}
 
 // Themes are the settings page color themes; "auto" follows the system.
 var Themes = []string{"auto", "light", "dark"}
@@ -236,7 +241,7 @@ func Default() *Config {
 		Playback: PlaybackConfig{PathCheck: false, OneInstance: false},
 		Players:  PlayersConfig{Default: "mpv", Exe: map[string]string{}},
 		Log:      LogConfig{Level: "info", MaskSensitive: true},
-		UI:       UIConfig{Enabled: true, Listen: DefaultUIListen, Theme: "auto"},
+		UI:       UIConfig{Enabled: true, Listen: DefaultUIListen, Theme: "auto", Language: "auto"},
 		Tray:     TrayConfig{Enabled: false, Icon: DefaultIconStyle}, // off: same as before the tray existed
 		Update: UpdateConfig{
 			Enabled:       true,
@@ -331,6 +336,9 @@ func (c *Config) Validate() error {
 
 // Validate checks the settings page section on its own.
 func (u UIConfig) Validate() error {
+	if u.Language != "" && !slices.Contains(Languages, u.Language) {
+		return fmt.Errorf("ui.language must be one of %s, got %q", strings.Join(Languages, "|"), u.Language)
+	}
 	if u.Theme != "" && !slices.Contains(Themes, u.Theme) {
 		return fmt.Errorf("ui.theme must be one of %s, got %q", strings.Join(Themes, "|"), u.Theme)
 	}

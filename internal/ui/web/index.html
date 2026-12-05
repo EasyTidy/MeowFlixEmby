@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeowFlixEmby</title>
 <link rel="icon" type="image/png" href="icons/classic.png" id="favicon">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="i18n.js"></script>
 <script src="theme.js"></script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="library.css">
@@ -23,6 +25,7 @@
   <form id="search-form" class="search" role="search">
     <input id="search-input" type="search" placeholder="搜索电影、剧集…" autocomplete="off">
   </form>
+  <button type="button" id="lang-toggle" class="theme-toggle lang-toggle" title="切换语言">文/A</button>
   <button type="button" id="theme-toggle" class="theme-toggle" title="切换明亮 / 暗色">◐</button>
   <span id="state" class="badge">…</span>
 </header>
@@ -44,7 +47,7 @@
   <section id="status-card" class="card">
     <div id="status-msg"></div>
     <ul id="status-notes" class="notes"></ul>
-    <div class="muted small">版本 <span id="version"></span> · 配置文件：<code id="cfg-path"></code></div>
+    <div class="muted small"><span>版本</span> <span id="version"></span> <span>· 配置文件：</span><code id="cfg-path"></code></div>
   </section>
 
   <section id="install-card" class="card" hidden>

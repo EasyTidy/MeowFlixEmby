@@ -48,6 +48,8 @@ type Tray interface {
 	SetStatus(status string)
 	// SetUpdate shows "install <version>" in the menu, or hides it for "".
 	SetUpdate(version string)
+	// Relabel re-translates the menu into lang (zh | en).
+	Relabel(lang string)
 	// SetIcon switches the logo style.
 	SetIcon(style string)
 	// Close removes the icon.

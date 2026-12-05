@@ -23,8 +23,13 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/EasyTidy/MeowFlixEmby/internal/config"
 	"github.com/EasyTidy/MeowFlixEmby/internal/daemon"
+	"github.com/EasyTidy/MeowFlixEmby/internal/i18n"
 	"github.com/EasyTidy/MeowFlixEmby/internal/instance"
+	"github.com/EasyTidy/MeowFlixEmby/internal/tray"
+	"github.com/EasyTidy/MeowFlixEmby/internal/ui"
+	"github.com/EasyTidy/MeowFlixEmby/internal/window"
 )
 
 // Build metadata, injected via -ldflags "-X main.version=... -X main.commit=... -X main.buildDate=...".
@@ -41,6 +46,7 @@ func main() {
 	settings := flag.Bool("settings", false, "open the settings page (starts MeowFlixEmby first if it is not running)")
 	after := flag.Int("after", 0, "with -settings: wait for this process to exit and for the new instance to come up")
 	resultFile := flag.String("result-file", "", "write the error text (empty on success) to this file (elevated helper)")
+	windowMode := flag.Bool("window", false, "show the settings window of the running instance (internal)")
 	flag.Parse()
 
 	if *showVersion {
@@ -64,12 +70,25 @@ func main() {
 		}
 	}
 
+	// Messages shown by this process (message boxes) follow ui.language.
+	if c, err := config.Parse(absCfg, false); err == nil {
+		i18n.SetDefault(c.UI.Language)
+	}
+
 	// On Windows, handle service control / SCM-managed execution. On other
 	// platforms this returns handled=false unless a -service action was given.
 	if handled, err := runService(absCfg, *svcAction); handled {
 		writeResult(*resultFile, err)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "service:", err)
+			os.Exit(1)
+		}
+		return
+	}
+
+	if *windowMode {
+		if err := runWindow(absCfg); err != nil {
+			notify(err.Error())
 			os.Exit(1)
 		}
 		return
@@ -103,6 +122,29 @@ func main() {
 	}
 }
 
+// runWindow shows the settings window of the instance running for cfgPath
+// (WebView2 on Windows), falling back to a browser app window.
+func runWindow(cfgPath string) error {
+	login := func() (string, error) { return instance.LoginLink(context.Background(), cfgPath) }
+	link, err := login()
+	if err != nil {
+		if errors.Is(err, instance.ErrNotRunning) {
+			return i18n.Errorf("MeowFlixEmby 没有在运行")
+		}
+		return err
+	}
+	err = window.Run(window.Options{
+		URL:          link,
+		Icon:         tray.Icon,
+		Relogin:      login,
+		OpenExternal: func(u string) { _ = ui.Open(u) },
+	})
+	if errors.Is(err, window.ErrUnavailable) {
+		return ui.OpenApp(link) // no WebView2 runtime: browser app window
+	}
+	return err
+}
+
 // openAfterHandover waits for process pid (the instance handing over, e.g.
 // to the Windows service) to exit, then opens the new instance's settings
 // page as soon as it is up. It never starts an instance itself.
@@ -119,7 +161,7 @@ func openAfterHandover(cfgPath string, pid int) error {
 		}
 		if time.Now().After(deadline) {
 			if errors.Is(err, instance.ErrNotRunning) {
-				return errors.New("MeowFlixEmby 没有在 45 秒内启动，请检查服务状态或日志")
+				return i18n.Errorf("MeowFlixEmby 没有在 45 秒内启动，请检查服务状态或日志")
 			}
 			return err
 		}

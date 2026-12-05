@@ -1,0 +1,9 @@
+{
+  "name": "MeowFlixEmby",
+  "short_name": "MeowFlix",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#18181d",
+  "theme_color": "#18181d",
+  "icons": [{ "src": "icons/classic.png", "sizes": "128x128", "type": "image/png" }]
+}
