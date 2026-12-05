@@ -1,4 +1,4 @@
-// Command meowflix is the standalone entry point for the MeowFlixEmby daemon.
+// Command meowflix is the standalone entry point for the MeowFlix daemon.
 //
 // It runs in the foreground by default, supervised by internal/daemon (config
 // hot reload, local settings page, tray icon, update checks). With -settings,
@@ -23,13 +23,13 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/EasyTidy/MeowFlixEmby/internal/config"
-	"github.com/EasyTidy/MeowFlixEmby/internal/daemon"
-	"github.com/EasyTidy/MeowFlixEmby/internal/i18n"
-	"github.com/EasyTidy/MeowFlixEmby/internal/instance"
-	"github.com/EasyTidy/MeowFlixEmby/internal/tray"
-	"github.com/EasyTidy/MeowFlixEmby/internal/ui"
-	"github.com/EasyTidy/MeowFlixEmby/internal/window"
+	"github.com/EasyTidy/MeowFlix/internal/config"
+	"github.com/EasyTidy/MeowFlix/internal/daemon"
+	"github.com/EasyTidy/MeowFlix/internal/i18n"
+	"github.com/EasyTidy/MeowFlix/internal/instance"
+	"github.com/EasyTidy/MeowFlix/internal/tray"
+	"github.com/EasyTidy/MeowFlix/internal/ui"
+	"github.com/EasyTidy/MeowFlix/internal/window"
 )
 
 // Build metadata, injected via -ldflags "-X main.version=... -X main.commit=... -X main.buildDate=...".
@@ -43,7 +43,7 @@ func main() {
 	cfgPath := flag.String("config", "meowflix.yaml", "path to config file")
 	svcAction := flag.String("service", "", "Windows service control: install|uninstall|start|stop|status|run (comma-separated runs several)")
 	showVersion := flag.Bool("version", false, "print version and exit")
-	settings := flag.Bool("settings", false, "open the settings page (starts MeowFlixEmby first if it is not running)")
+	settings := flag.Bool("settings", false, "open the settings page (starts MeowFlix first if it is not running)")
 	after := flag.Int("after", 0, "with -settings: wait for this process to exit and for the new instance to come up")
 	resultFile := flag.String("result-file", "", "write the error text (empty on success) to this file (elevated helper)")
 	windowMode := flag.Bool("window", false, "show the settings window of the running instance (internal)")
@@ -129,7 +129,7 @@ func runWindow(cfgPath string) error {
 	link, err := login()
 	if err != nil {
 		if errors.Is(err, instance.ErrNotRunning) {
-			return i18n.Errorf("MeowFlixEmby 没有在运行")
+			return i18n.Errorf("MeowFlix 没有在运行")
 		}
 		return err
 	}
@@ -161,7 +161,7 @@ func openAfterHandover(cfgPath string, pid int) error {
 		}
 		if time.Now().After(deadline) {
 			if errors.Is(err, instance.ErrNotRunning) {
-				return i18n.Errorf("MeowFlixEmby 没有在 45 秒内启动，请检查服务状态或日志")
+				return i18n.Errorf("MeowFlix 没有在 45 秒内启动，请检查服务状态或日志")
 			}
 			return err
 		}

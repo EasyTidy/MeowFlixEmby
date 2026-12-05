@@ -1,4 +1,4 @@
-# MeowFlixEmby — 方案选型与语言论证
+# MeowFlix — 方案选型与语言论证
 
 > 第 2 部分。上一篇：[01-需求与背景分析](01-requirements-and-background.md)；下一篇：[03-架构设计](03-architecture-design.md)
 

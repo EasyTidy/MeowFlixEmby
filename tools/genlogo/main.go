@@ -1,4 +1,4 @@
-// Command genlogo renders the MeowFlixEmby logo styles into the raster
+// Command genlogo renders the MeowFlix logo styles into the raster
 // assets the program embeds. Shapes are signed distance fields in a 512x512
 // design space, so every size gets exact anti-aliasing.
 //

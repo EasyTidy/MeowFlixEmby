@@ -28,7 +28,7 @@
     meta.content = TITLE_BAR[t];
     syncChrome();
   }
-  // In MeowFlixEmby's own window (WebView2), the native title bar is
+  // In MeowFlix's own window (WebView2), the native title bar is
   // recolored to match; window.meowChrome is injected by the host.
   let icon = "classic";
   function syncChrome() {
@@ -69,6 +69,20 @@
     },
     current: effective,
   };
+  // Auto-hiding scrollbars: show while scrolling the page (or a text box),
+  // hide again shortly after the last scroll event.
+  let hideTimer;
+  function showScrollbars() {
+    document.documentElement.classList.add("scrolling");
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => document.documentElement.classList.remove("scrolling"), 800);
+  }
+  document.addEventListener("scroll", (e) => {
+    const el = e.target;
+    if (el === document || el === document.documentElement || el === document.body ||
+        (el && el.tagName === "TEXTAREA")) showScrollbars();
+  }, { capture: true, passive: true });
+
   media.addEventListener("change", apply);
   apply();
   document.addEventListener("DOMContentLoaded", () => {

@@ -17,7 +17,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/EasyTidy/MeowFlixEmby/pkg/player"
+	"github.com/EasyTidy/MeowFlix/pkg/player"
 )
 
 // Player launches VLC and controls it over the HTTP interface.

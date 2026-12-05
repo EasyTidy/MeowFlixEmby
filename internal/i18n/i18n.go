@@ -1,4 +1,4 @@
-// Package i18n translates the user-facing messages MeowFlixEmby produces
+// Package i18n translates the user-facing messages MeowFlix produces
 // itself (status, tray menu, settings-page results). The Chinese text is the
 // key: T returns it as-is for Chinese and looks up the English version
 // otherwise, so a missing translation degrades to Chinese, never to nothing.

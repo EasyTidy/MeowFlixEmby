@@ -1,4 +1,4 @@
-# MeowFlixEmby — Requirements & Background
+# MeowFlix — Requirements & Background
 
 > This is Part 1 of the design documents. Related:
 > - [02-Architecture Decision & Language Rationale](02-architecture-and-language-choice.md)

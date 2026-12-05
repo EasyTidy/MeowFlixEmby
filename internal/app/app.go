@@ -9,19 +9,19 @@ import (
 	"path/filepath"
 	"sync/atomic"
 
-	"github.com/EasyTidy/MeowFlixEmby/internal/config"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver/emby"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/openlist"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/playback"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/player"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/player/generic"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/player/mpc"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/player/mpv"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/player/potplayer"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/player/vlc"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/remote"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/resolver"
+	"github.com/EasyTidy/MeowFlix/internal/config"
+	"github.com/EasyTidy/MeowFlix/pkg/mediaserver"
+	"github.com/EasyTidy/MeowFlix/pkg/mediaserver/emby"
+	"github.com/EasyTidy/MeowFlix/pkg/openlist"
+	"github.com/EasyTidy/MeowFlix/pkg/playback"
+	"github.com/EasyTidy/MeowFlix/pkg/player"
+	"github.com/EasyTidy/MeowFlix/pkg/player/generic"
+	"github.com/EasyTidy/MeowFlix/pkg/player/mpc"
+	"github.com/EasyTidy/MeowFlix/pkg/player/mpv"
+	"github.com/EasyTidy/MeowFlix/pkg/player/potplayer"
+	"github.com/EasyTidy/MeowFlix/pkg/player/vlc"
+	"github.com/EasyTidy/MeowFlix/pkg/remote"
+	"github.com/EasyTidy/MeowFlix/pkg/resolver"
 )
 
 // App holds the assembled application dependencies.
@@ -122,7 +122,7 @@ func flavorFor(t config.ServerType) (emby.Flavor, error) {
 // so the client appears under "Play On", then consume inbound commands. Later
 // milestones (M4/M5) replace the log-only consumer with resolve + play + report.
 func (a *App) Run(ctx context.Context) error {
-	a.log.Info("MeowFlixEmby starting",
+	a.log.Info("MeowFlix starting",
 		slog.String("server_type", string(a.cfg.Server.Type)),
 		slog.String("device_name", a.cfg.Server.DeviceName),
 	)
@@ -178,7 +178,7 @@ func (a *App) Run(ctx context.Context) error {
 
 	err = session.Run(ctx)
 	<-consumed
-	a.log.Info("MeowFlixEmby shutting down")
+	a.log.Info("MeowFlix shutting down")
 	if err != nil {
 		return fmt.Errorf("run: %w", err)
 	}

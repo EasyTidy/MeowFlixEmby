@@ -20,7 +20,7 @@ section: video
 priority: optional
 maintainer: EasyTidy <noreply@github.com>
 vendor: EasyTidy
-homepage: https://github.com/EasyTidy/MeowFlixEmby
+homepage: https://github.com/EasyTidy/MeowFlix
 license: MIT
 description: |
   Casts Emby/Jellyfin web playback ("Play On") to a local player

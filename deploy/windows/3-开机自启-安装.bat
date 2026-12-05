@@ -1,11 +1,11 @@
 @echo off
 rem ---------------------------------------------------------------------------
-rem MeowFlixEmby - install the per-user login autostart entry (double-click me).
+rem MeowFlix - install the per-user login autostart entry (double-click me).
 rem Pure ASCII by design; Chinese interaction lives in guide.ps1.
 rem ---------------------------------------------------------------------------
 chcp 65001 >nul
 setlocal
-title MeowFlixEmby - Install autostart
+title MeowFlix - Install autostart
 
 call :find_guide || goto :fail
 powershell -NoProfile -ExecutionPolicy Bypass -File "%GUIDE%" -Action autostart-install -ShimDir "%~dp0"

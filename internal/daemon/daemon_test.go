@@ -3,7 +3,7 @@ package daemon
 import (
 	"testing"
 
-	"github.com/EasyTidy/MeowFlixEmby/internal/config"
+	"github.com/EasyTidy/MeowFlix/internal/config"
 )
 
 func TestCoreEqualIgnoresShellSections(t *testing.T) {

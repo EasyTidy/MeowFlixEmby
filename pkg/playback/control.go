@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/EasyTidy/MeowFlixEmby/pkg/player"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/remote"
+	"github.com/EasyTidy/MeowFlix/pkg/player"
+	"github.com/EasyTidy/MeowFlix/pkg/remote"
 )
 
 // ticksPerSec converts Emby 100ns ticks to seconds and back.

@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"sync"
 
-	"github.com/EasyTidy/MeowFlixEmby/pkg/player"
+	"github.com/EasyTidy/MeowFlix/pkg/player"
 )
 
 // Player launches PotPlayer. It implements player.Player.

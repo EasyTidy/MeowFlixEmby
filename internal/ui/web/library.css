@@ -1,7 +1,7 @@
 /* Header + navigation (shared by all views) */
 .top {
   position: sticky; top: 0; z-index: 20;
-  display: flex; align-items: center; gap: 18px;
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap; row-gap: 6px;
   padding: 10px 28px;
   /* Solid, same color as the window title bar (theme-color), so the two
      read as one band; a thin brand gradient closes it off. */
@@ -26,13 +26,24 @@
 }
 .mainnav a:hover { color: var(--header-text); background: var(--chip); }
 .mainnav a.active { color: #fff; background: linear-gradient(90deg, var(--accent2), var(--accent)); }
-.search { margin-left: auto; }
+.search { margin-left: auto; min-width: 0; }
+@media (max-width: 620px) {
+  .top { padding: 8px 12px; gap: 8px; }
+  .brand span { display: none; }
+  .search { order: 5; width: 100%; margin-left: 0; }
+  .search input { width: 100%; }
+}
 .search input {
   width: 240px; padding: 6px 12px; border-radius: 99px;
   border: 1px solid var(--border); background: var(--chip); color: var(--header-text);
 }
 .search input::placeholder { color: var(--header-muted); }
 .top .badge { background: var(--chip); color: var(--header-text); }
+/* State colors need the same specificity as .top .badge above, otherwise
+   the chip background wins and white text becomes unreadable. */
+.top .badge.running { background: var(--ok); }
+.top .badge.retrying, .top .badge.starting { background: #a86100; } /* darker than --warn: white text */
+.top .badge.config_error, .top .badge.stopped { background: var(--err); }
 .top .badge.running, .top .badge.retrying, .top .badge.starting,
 .top .badge.config_error, .top .badge.stopped { color: #fff; }
 .theme-toggle {
@@ -85,7 +96,28 @@
 .row h2 { font-size: 18px; margin: 0 0 12px; padding: 0 28px; display: flex; align-items: baseline; gap: 12px; }
 .row h2 a { font-size: 13px; font-weight: 400; color: var(--lib-muted); text-decoration: none; }
 .row h2 a:hover { color: var(--text); }
-.scroller { display: flex; gap: 14px; overflow-x: auto; padding: 4px 28px 12px; scroll-padding-inline: 28px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.scroller {
+  display: flex; gap: 14px; overflow-x: auto;
+  padding: 4px 28px 10px; scroll-padding-inline: 28px; scroll-snap-type: x proximity;
+  scrollbar-width: none;            /* no bar: arrows + wheel navigate (see strip) */
+}
+.scroller::-webkit-scrollbar { display: none; }
+.strip { position: relative; }
+.strip-btn {
+  /* Centered on the artwork, not the whole row: the row's height also
+     contains the title/subtitle lines, which are reserved here via bottom. */
+  position: absolute; top: 4px; bottom: 54px; margin: auto 0; z-index: 3;
+  width: 38px; height: 38px; padding: 0; border-radius: 50%;
+  border: 1px solid var(--border); background: rgba(var(--hero-rgb), .82);
+  color: var(--text); font-size: 24px; line-height: 1;
+  display: grid; place-items: center; cursor: pointer;
+  box-shadow: 0 2px 12px var(--shadow); backdrop-filter: blur(4px);
+  transition: background .15s, opacity .15s;
+}
+.strip-btn:hover { background: var(--card); }
+.strip-btn.prev { left: 8px; }
+.strip-btn.next { right: 8px; }
+.strip-btn[hidden], .strip.static .strip-btn { display: none; }
 .scroller > * { scroll-snap-align: start; flex: 0 0 auto; }
 
 /* Cards */

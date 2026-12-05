@@ -1,6 +1,6 @@
 # 配置指南
 
-MeowFlixEmby 通过单个 YAML 文件（`meowflix.yaml`）进行配置。复制模板开始：
+MeowFlix 通过单个 YAML 文件（`meowflix.yaml`）进行配置。复制模板开始：
 
 ```bash
 cp configs/meowflix.example.yaml meowflix.yaml
@@ -172,7 +172,7 @@ ui:
 
 界面语言由 `ui.language` 决定（默认跟随系统），中英文可选，同时作用于设置页、媒体库和托盘菜单；右上角「文/A」按钮可在当前窗口临时切换。媒体库里的片名、简介等来自媒体服务器，保持原样。
 
-设置页在 MeowFlixEmby 自己的窗口里打开（Windows 自带的 WebView2，即 Edge 内核）：没有地址栏，标题栏颜色、标题和图标跟随页面的明亮/暗色风格与图标样式（Windows 11 可改标题栏颜色，Windows 10 只区分明暗）。同一时间只开一个窗口，再次打开会切到已有窗口。缺少 WebView2 运行时时，退回 Edge / Chrome 的应用窗口，再退回默认浏览器。
+设置页在 MeowFlix 自己的窗口里打开（Windows 自带的 WebView2，即 Edge 内核）：没有地址栏，标题栏颜色、标题和图标跟随页面的明亮/暗色风格与图标样式（Windows 11 可改标题栏颜色，Windows 10 只区分明暗）。同一时间只开一个窗口，再次打开会切到已有窗口。缺少 WebView2 运行时时，退回 Edge / Chrome 的应用窗口，再退回默认浏览器。
 
 ### 媒体库：主页、电影、剧集
 
@@ -198,7 +198,7 @@ ui:
 开机自启和服务二选一：安装服务时会移除指向本程序的开机自启。从普通进程安装或启动服务后，
 当前进程退出、由服务接管，设置页在服务就绪后自动重新打开。
 
-同一张卡片可以**创建桌面快捷方式**「MeowFlixEmby」：双击即打开设置页，程序未运行时会先启动。
+同一张卡片可以**创建桌面快捷方式**「MeowFlix」：双击即打开设置页，程序未运行时会先启动。
 快捷方式运行 `meowflix.exe -settings -config <配置路径>`，图标跟随 `tray.icon` 样式。
 配置文件缺失或填错时，程序不会退出，而是保持设置页可用，方便修正。
 
@@ -236,7 +236,7 @@ update:
   auto_install: false          # 发现新版本后自动安装
   interval_hours: 24
   prerelease: false
-  repo: EasyTidy/MeowFlixEmby
+  repo: EasyTidy/MeowFlix
   api_base: https://api.github.com
   mirror: ""                   # 下载镜像，见下
 ```

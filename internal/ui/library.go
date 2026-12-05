@@ -12,11 +12,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/EasyTidy/MeowFlixEmby/internal/i18n"
-	"github.com/EasyTidy/MeowFlixEmby/internal/install"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/playback"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/remote"
+	"github.com/EasyTidy/MeowFlix/internal/i18n"
+	"github.com/EasyTidy/MeowFlix/internal/install"
+	"github.com/EasyTidy/MeowFlix/pkg/mediaserver"
+	"github.com/EasyTidy/MeowFlix/pkg/playback"
+	"github.com/EasyTidy/MeowFlix/pkg/remote"
 )
 
 // Player is the local playback the library page drives.

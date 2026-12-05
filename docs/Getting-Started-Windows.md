@@ -1,6 +1,6 @@
 # Getting Started Guide (Windows)
 
-First time using MeowFlixEmby? Follow this guide step by step — **no command line required**, just double-click.
+First time using MeowFlix? Follow this guide step by step — **no command line required**, just double-click.
 
 > In a nutshell: click a video on the Emby / Jellyfin web UI → **Play On / Cast** → select your PC,
 > and it opens right in your local player (mpv / PotPlayer / VLC / MPC-HC), with playback progress synced back to the server.
@@ -105,7 +105,7 @@ players:
 A black console window will open and print logs similar to:
 
 ```
-level=INFO msg="MeowFlixEmby starting" server_type=emby device_name="MeowFlix (MY-PC)"
+level=INFO msg="MeowFlix starting" server_type=emby device_name="MeowFlix (MY-PC)"
 level=INFO msg=authenticated device_id=xxxxxxxx
 ```
 
@@ -209,7 +209,7 @@ Use mpv for the best experience.
 
 ### Video stutters / goes through server relay
 
-MeowFlixEmby picks the playback path in this order: **locally mounted drive → cloud drive direct link → server HTTP stream**.
+MeowFlix picks the playback path in this order: **locally mounted drive → cloud drive direct link → server HTTP stream**.
 If your media is on a NAS and you've mapped it as a network drive locally, configure `playback.path_maps`
 to map the server path to your local drive — the player will read directly from disk, bypassing network relay:
 

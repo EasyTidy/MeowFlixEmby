@@ -1,4 +1,4 @@
-// Command ffi exposes the MeowFlixEmby daemon as a C-shared library so it can
+// Command ffi exposes the MeowFlix daemon as a C-shared library so it can
 // be embedded by native hosts (Electron/Tauri sidecars, Qt/WinUI shells, other
 // languages via their C FFI). Build it with:
 //
@@ -43,8 +43,8 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/EasyTidy/MeowFlixEmby/internal/app"
-	"github.com/EasyTidy/MeowFlixEmby/internal/config"
+	"github.com/EasyTidy/MeowFlix/internal/app"
+	"github.com/EasyTidy/MeowFlix/internal/config"
 )
 
 // version is overridable via -ldflags "-X main.version=...".

@@ -1,4 +1,4 @@
-# MeowFlixEmby — 架构设计
+# MeowFlix — 架构设计
 
 > 第 3 部分。上一篇：[02-方案选型与语言论证](02-architecture-and-language-choice.md)；下一篇：[04-Go 工程分层与规范](04-go-project-structure.md)
 >
@@ -6,7 +6,7 @@
 
 ## 1. 总体架构
 
-MeowFlixEmby 是运行在**播放器所在客户端机器**上的 Go 常驻守护进程。它通过 WebSocket 把自己注册成 Emby 的一个"可遥控/可投放会话"，接收服务器下发的播放与遥控指令，按资源类型选择最佳播放方式拉起本地播放器，并把进度回传给服务器。
+MeowFlix 是运行在**播放器所在客户端机器**上的 Go 常驻守护进程。它通过 WebSocket 把自己注册成 Emby 的一个"可遥控/可投放会话"，接收服务器下发的播放与遥控指令，按资源类型选择最佳播放方式拉起本地播放器，并把进度回传给服务器。
 
 ```
 ┌────────────┐         浏览器点"Play On/投放"选中本机
@@ -16,7 +16,7 @@ MeowFlixEmby 是运行在**播放器所在客户端机器**上的 Go 常驻守�
                                             ┌────────────────────┐
 ┌────────────────────┐   ①认证 REST        │    Emby / Jellyfin   │
 │                     │◄───────────────────│      服务器          │
-│   MeowFlixEmby      │   ②WebSocket 长连接 │  (可异地/NAS/云)     │
+│   MeowFlix      │   ②WebSocket 长连接 │  (可异地/NAS/云)     │
 │   (Go 守护进程)      │◄══════════════════►│                    │
 │                     │   ③收 Play/Playstate└────────────────────┘
 │  ┌───────────────┐  │   ④REST 拿 PlaybackInfo / 回传进度
@@ -139,7 +139,7 @@ WebSocket 消息统一信封：`{"MessageType":<name>,"Data":<obj|string>,"Messa
 
 ## 5. 可插拔集成的三种形态
 
-1. **Go 库**：`import github.com/<org>/MeowFlixEmby/pkg/...`，用 `playback.NewController(server, resolver, playerRegistry, reporter)` 装配。
+1. **Go 库**：`import github.com/<org>/MeowFlix/pkg/...`，用 `playback.NewController(server, resolver, playerRegistry, reporter)` 装配。
 2. **进程内接口注入**：第三方实现 `mediaserver.Server` / `player.Player` / `resolver.Resolver` 注入自定义后端或播放器。
 3. **跨语言 FFI**：`go build -buildmode=c-shared -o meowflix.dll ./api/ffi`，导出 `Start/Stop/OnEvent` 供 C/Python/.NET 调用；事件用 JSON schema（`api/` 下）。
 4. **独立运行**：`cmd/meowflix` 单文件二进制 + 配置 + 自启脚本。

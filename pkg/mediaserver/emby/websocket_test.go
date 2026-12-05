@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/remote"
+	"github.com/EasyTidy/MeowFlix/pkg/mediaserver"
+	"github.com/EasyTidy/MeowFlix/pkg/remote"
 	"github.com/coder/websocket"
 )
 

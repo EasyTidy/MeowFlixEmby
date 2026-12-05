@@ -1,4 +1,4 @@
-// Package install manages how MeowFlixEmby is started on Windows: the
+// Package install manages how MeowFlix is started on Windows: the
 // per-user login autostart entry, the Windows service and a desktop
 // shortcut. It is the settings-page counterpart of the scripts in
 // deploy/windows and writes the same registry value and launcher, so the

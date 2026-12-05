@@ -1,4 +1,4 @@
-# MeowFlixEmby FFI event schema
+# MeowFlix FFI event schema
 
 The C-shared library (`api/ffi`) delivers lifecycle events to a host-registered
 callback as NUL-terminated JSON strings.

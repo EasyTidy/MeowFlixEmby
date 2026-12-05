@@ -15,7 +15,7 @@ import (
 )
 
 const (
-	serviceDisplay = "MeowFlixEmby Cast Daemon"
+	serviceDisplay = "MeowFlix Cast Daemon"
 	serviceDesc    = "Casts Emby/Jellyfin web playback to a local player and reports progress back."
 )
 

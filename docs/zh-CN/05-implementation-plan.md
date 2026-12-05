@@ -1,4 +1,4 @@
-# MeowFlixEmby — 实施计划
+# MeowFlix — 实施计划
 
 > 第 5 部分。上一篇：[04-Go 工程分层与规范](04-go-project-structure.md)
 

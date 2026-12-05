@@ -10,7 +10,7 @@ import (
 // as soon as the process exits, so stderr would never be read.
 func notify(msg string) {
 	text, err1 := windows.UTF16PtrFromString(msg)
-	title, err2 := windows.UTF16PtrFromString("MeowFlixEmby")
+	title, err2 := windows.UTF16PtrFromString("MeowFlix")
 	if err1 != nil || err2 != nil {
 		return
 	}

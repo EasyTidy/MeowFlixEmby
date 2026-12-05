@@ -12,8 +12,8 @@ import (
 
 	"golang.org/x/sys/windows/svc"
 
-	"github.com/EasyTidy/MeowFlixEmby/internal/daemon"
-	"github.com/EasyTidy/MeowFlixEmby/internal/install"
+	"github.com/EasyTidy/MeowFlix/internal/daemon"
+	"github.com/EasyTidy/MeowFlix/internal/install"
 )
 
 // runService handles Windows service control actions and SCM-managed execution.

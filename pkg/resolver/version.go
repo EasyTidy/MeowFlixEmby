@@ -4,7 +4,7 @@ import (
 	"path"
 	"strings"
 
-	"github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"
+	"github.com/EasyTidy/MeowFlix/pkg/mediaserver"
 )
 
 // SelectSource picks the preferred media source from a multi-version item.

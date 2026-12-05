@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/EasyTidy/MeowFlixEmby/internal/ui"
+	"github.com/EasyTidy/MeowFlix/internal/ui"
 )
 
 func TestRecordRoundTrip(t *testing.T) {

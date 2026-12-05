@@ -1,4 +1,4 @@
-# MeowFlixEmby — Implementation Plan
+# MeowFlix — Implementation Plan
 
 > Part 5. Previous: [04-Go Project Layering & Conventions](04-go-project-structure.md)
 

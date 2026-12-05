@@ -1,13 +1,16 @@
 <p align="center">
-  <img src="assets/logo.png" width="120" alt="MeowFlixEmby logo">
+  <img src="assets/logo.png" width="120" alt="MeowFlix logo">
 </p>
 
 <h1 align="center">
-  MeowFlixEmby 🎬
+  MeowFlix 🎬（喵影）
 </h1>
 
+<p align="center"><sub>原名 <b>MeowFlixEmby</b>。可执行文件（<code>meowflix.exe</code>）、配置文件名
+（<code>meowflix.yaml</code>）、发布资源名、Windows 服务名和安装目录都保持不变，现有安装和自动更新无需迁移。</sub></p>
+
 <p align="center">
-  <strong>MeowFlixEmby 是一个轻量级 Emby / Jellyfin 本地播放桥接工具。</strong>
+  <strong>MeowFlix 是一个轻量级 Emby / Jellyfin 本地播放桥接工具。</strong>
 </p>
 
 <p align="center">
@@ -57,14 +60,14 @@
 >
 > ```
 > ┌─────────────────┐     WebSocket      ┌──────────────┐     IPC / CLI      ┌───────────┐
-> │  Emby / Jellyfin │ ◄────────────────► │  MeowFlixEmby │ ─────────────────► │   mpv /   │
+> │  Emby / Jellyfin │ ◄────────────────► │  MeowFlix │ ─────────────────► │   mpv /   │
 > │    (网页端)       │   PlayOn + 遥控    │   (守护进程)   │   启动 + 遥控       │   VLC …   │
 > └─────────────────┘                    └──────────────┘                    └───────────┘
 > ```
 
 ## 它如何工作
 
-MeowFlixEmby 是一个常驻守护进程，通过 WebSocket 将自己注册为 Emby/Jellyfin 的可投放会话。网页端点视频 → **Play On / 投放** → 选中本机，服务器即把播放指令推送给本进程，由它拉起本地播放器。
+MeowFlix 是一个常驻守护进程，通过 WebSocket 将自己注册为 Emby/Jellyfin 的可投放会话。网页端点视频 → **Play On / 投放** → 选中本机，服务器即把播放指令推送给本进程，由它拉起本地播放器。
 
 ### 智能路由
 
@@ -94,7 +97,7 @@ MeowFlixEmby 是一个常驻守护进程，通过 WebSocket 将自己注册为 E
 
 ### 下载预编译包（推荐）
 
-从 [Releases](https://github.com/EasyTidy/MeowFlixEmby/releases) 页面下载。每个平台都有安装包和压缩包两种：
+从 [Releases](https://github.com/EasyTidy/MeowFlix/releases) 页面下载。每个平台都有安装包和压缩包两种：
 
 | 平台 | 安装包 | 压缩包（解压即用） |
 |:---|:---|:---|
@@ -114,8 +117,8 @@ MeowFlixEmby 是一个常驻守护进程，通过 WebSocket 将自己注册为 E
 需要 [Go 1.25+](https://go.dev/dl/)。
 
 ```bash
-git clone https://github.com/EasyTidy/MeowFlixEmby.git
-cd MeowFlixEmby
+git clone https://github.com/EasyTidy/MeowFlix.git
+cd MeowFlix
 go build ./cmd/meowflix
 ```
 

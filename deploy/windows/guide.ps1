@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  MeowFlixEmby 新手引导：首次设置 / 启动 / 开机自启，全中文交互。
+  MeowFlix 新手引导：首次设置 / 启动 / 开机自启，全中文交互。
 
 .DESCRIPTION
   Backs the double-clickable .bat shims. The shims are deliberately pure ASCII
@@ -117,7 +117,7 @@ function Assert-Config($install) {
 }
 
 function Invoke-Setup {
-    Write-Banner 'MeowFlixEmby  首次设置'
+    Write-Banner 'MeowFlix  首次设置'
 
     $install = Resolve-Install
     $cfg = Get-ConfigPath $install
@@ -162,7 +162,7 @@ function Invoke-Start {
     $install = Resolve-Install
     $cfg = Assert-Config $install
 
-    Write-Banner 'MeowFlixEmby 启动中...'
+    Write-Banner 'MeowFlix 启动中...'
     Write-Host '  看到 authenticated 就代表连接成功，'
     Write-Host '  然后到网页端点「投放 / Play On」选择本机。'
     Write-Host ''
@@ -182,10 +182,10 @@ function Invoke-Start {
 
     Write-Host ''
     if ($code -eq 0) {
-        Write-Host '  MeowFlixEmby 已退出。'
+        Write-Host '  MeowFlix 已退出。'
     }
     else {
-        Write-Err "MeowFlixEmby 异常退出，错误码 $code。"
+        Write-Err "MeowFlix 异常退出，错误码 $code。"
         Write-Tip '上面的英文提示说明了原因，对照 docs/00-新手入门指南.md 的'
         Write-Tip '「遇到问题怎么办」一节排查。'
     }
@@ -208,7 +208,7 @@ function Resolve-AutostartScript {
 }
 
 function Invoke-AutostartInstall {
-    Write-Banner 'MeowFlixEmby  安装开机自启'
+    Write-Banner 'MeowFlix  安装开机自启'
 
     $install = Resolve-Install
     $cfg = Assert-Config $install
@@ -238,7 +238,7 @@ function Invoke-AutostartInstall {
 }
 
 function Invoke-AutostartUninstall {
-    Write-Banner 'MeowFlixEmby  卸载开机自启'
+    Write-Banner 'MeowFlix  卸载开机自启'
 
     $ps1 = Resolve-AutostartScript
 

@@ -1,13 +1,17 @@
 <p align="center">
-  <img src="assets/logo.png" width="120" alt="MeowFlixEmby logo">
+  <img src="assets/logo.png" width="120" alt="MeowFlix logo">
 </p>
 
 <h1 align="center">
-  MeowFlixEmby 🎬
+  MeowFlix 🎬
 </h1>
 
+<p align="center"><sub>Formerly <b>MeowFlixEmby</b>. The executable (<code>meowflix.exe</code>), config file
+(<code>meowflix.yaml</code>), release asset names, the Windows service name and the install folder keep the
+old names so existing installs and auto-updates keep working.</sub></p>
+
 <p align="center">
-  <strong>MeowFlixEmby is a lightweight Emby / Jellyfin local playback bridge.</strong>
+  <strong>MeowFlix is a lightweight Emby / Jellyfin local playback bridge.</strong>
 </p>
 
 <p align="center">
@@ -57,14 +61,14 @@
 >
 > ```
 > ┌─────────────────┐     WebSocket      ┌──────────────┐     IPC / CLI      ┌───────────┐
-> │  Emby / Jellyfin │ ◄────────────────► │  MeowFlixEmby │ ─────────────────► │   mpv /   │
+> │  Emby / Jellyfin │ ◄────────────────► │  MeowFlix │ ─────────────────► │   mpv /   │
 > │    (Web UI)      │   PlayOn + Remote  │   (daemon)    │   launch & control │   VLC …   │
 > └─────────────────┘                    └──────────────┘                    └───────────┘
 > ```
 
 ## How It Works
 
-MeowFlixEmby runs as a background daemon. It registers itself as a castable session with Emby/Jellyfin via WebSocket. When you click **Play On / Cast** in the web UI and select your device, the server sends the playback command to this process, which launches your local media player.
+MeowFlix runs as a background daemon. It registers itself as a castable session with Emby/Jellyfin via WebSocket. When you click **Play On / Cast** in the web UI and select your device, the server sends the playback command to this process, which launches your local media player.
 
 ### Smart Routing
 
@@ -94,7 +98,7 @@ Automatically picks the best playback path:
 
 ### Download Prebuilt Binary (Recommended)
 
-Go to the [Releases](https://github.com/EasyTidy/MeowFlixEmby/releases) page. Every platform has an installer and a plain archive:
+Go to the [Releases](https://github.com/EasyTidy/MeowFlix/releases) page. Every platform has an installer and a plain archive:
 
 | Platform | Installer | Archive (extract and run) |
 |:---|:---|:---|
@@ -114,8 +118,8 @@ Go to the [Releases](https://github.com/EasyTidy/MeowFlixEmby/releases) page. Ev
 Requires [Go 1.25+](https://go.dev/dl/).
 
 ```bash
-git clone https://github.com/EasyTidy/MeowFlixEmby.git
-cd MeowFlixEmby
+git clone https://github.com/EasyTidy/MeowFlix.git
+cd MeowFlix
 go build ./cmd/meowflix
 ```
 

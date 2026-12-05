@@ -1,4 +1,4 @@
-# MeowFlixEmby — Architecture Design
+# MeowFlix — Architecture Design
 
 > Part 3. Previous: [02-Architecture Decision & Language Rationale](02-architecture-and-language-choice.md); Next: [04-Go Project Layering & Conventions](04-go-project-structure.md)
 >
@@ -6,7 +6,7 @@
 
 ## 1. High-Level Architecture
 
-MeowFlixEmby is a Go resident daemon running on the **client machine where the player is installed**. It registers itself as a "remote-controllable / castable session" with Emby via WebSocket, receives playback and remote-control commands from the server, selects the best playback path per resource type, launches the local media player, and reports progress back to the server.
+MeowFlix is a Go resident daemon running on the **client machine where the player is installed**. It registers itself as a "remote-controllable / castable session" with Emby via WebSocket, receives playback and remote-control commands from the server, selects the best playback path per resource type, launches the local media player, and reports progress back to the server.
 
 ```
 ┌────────────┐         User clicks "Play On/Cast" in browser
@@ -16,7 +16,7 @@ MeowFlixEmby is a Go resident daemon running on the **client machine where the p
                                             ┌────────────────────┐
 ┌────────────────────┐   ① Auth REST       │    Emby / Jellyfin   │
 │                     │◄───────────────────│      Server          │
-│   MeowFlixEmby      │   ② WebSocket      │  (can be remote,     │
+│   MeowFlix      │   ② WebSocket      │  (can be remote,     │
 │   (Go daemon)       │◄══════════════════►│   NAS, cloud, etc.)  │
 │                     │   ③ Recv Play/     └────────────────────┘
 │  ┌───────────────┐  │      Playstate
@@ -139,7 +139,7 @@ Each player implements the `Player`/`Handle` interfaces (see [04](04-go-project-
 
 ## 5. Pluggable Integration — Three Forms
 
-1. **Go library**: `import github.com/<org>/MeowFlixEmby/pkg/...`, assemble with `playback.NewController(server, resolver, playerRegistry, reporter)`.
+1. **Go library**: `import github.com/<org>/MeowFlix/pkg/...`, assemble with `playback.NewController(server, resolver, playerRegistry, reporter)`.
 2. **In-process interface injection**: third parties implement `mediaserver.Server` / `player.Player` / `resolver.Resolver` to inject custom backends or players.
 3. **Cross-language FFI**: `go build -buildmode=c-shared -o meowflix.dll ./api/ffi`, exports `Start/Stop/OnEvent` for C/Python/.NET; events use JSON schema (under `api/`).
 4. **Standalone**: `cmd/meowflix` single-file binary + config + auto-start scripts.

@@ -3,7 +3,7 @@ package resolver
 import (
 	"strings"
 
-	"github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"
+	"github.com/EasyTidy/MeowFlix/pkg/mediaserver"
 )
 
 // SubtitleChoice is the resolved subtitle selection.

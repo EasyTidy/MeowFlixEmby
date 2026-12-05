@@ -1,11 +1,11 @@
 @echo off
 rem ---------------------------------------------------------------------------
-rem MeowFlixEmby - run the daemon in the foreground (double-click me).
+rem MeowFlix - run the daemon in the foreground (double-click me).
 rem Pure ASCII by design (see guide.ps1 header); Chinese lives in guide.ps1.
 rem ---------------------------------------------------------------------------
 chcp 65001 >nul
 setlocal
-title MeowFlixEmby - Running
+title MeowFlix - Running
 
 call :find_guide || goto :fail
 powershell -NoProfile -ExecutionPolicy Bypass -File "%GUIDE%" -Action start -ShimDir "%~dp0"

@@ -80,6 +80,7 @@
 
 Object.assign(window.meowLang.EN, {
   // ---- header, navigation, static markup ----
+  "向左翻页": "Scroll left", "向右翻页": "Scroll right",
   "主页": "Home", "电影": "Movies", "剧集": "TV Shows", "设置": "Settings", "搜索": "Search",
   "搜索电影、剧集…": "Search movies, shows…",
   "切换明亮 / 暗色": "Switch light / dark", "切换语言": "Switch language",
@@ -92,7 +93,7 @@ Object.assign(window.meowLang.EN, {
   "直接编辑配置文件原文（保留注释）。保存前会校验，校验不通过不会写入。":
     "Edit the config file as text (comments are kept). It is validated before saving and never written if invalid.",
   "重新读取": "Reload",
-  "请从程序打开设置页": "Open the settings page from the program", "MeowFlixEmby 设置": "MeowFlixEmby Settings",
+  "请从程序打开设置页": "Open the settings page from the program", "MeowFlix 设置": "MeowFlix Settings",
   "双击 meowflix.exe，或在托盘图标菜单中选择「打开设置」。": "Double-click meowflix.exe, or choose \"Open settings\" in the tray icon menu.",
   "为了安全，设置页不能通过直接输入地址访问。打开的链接只能使用一次。":
     "For security, the settings page cannot be opened by typing its address. Each link works only once.",
@@ -108,7 +109,7 @@ Object.assign(window.meowLang.EN, {
   "已是最新版本（{0}，最新发布 {1}）": "Up to date ({0}; latest release {1})",
   "。": ". ",
   "下载并安装新版本？安装后程序会自动重启（正在播放时会等播放结束）。":
-    "Download and install the new version? MeowFlixEmby restarts afterwards (after the current playback, if any).",
+    "Download and install the new version? MeowFlix restarts afterwards (after the current playback, if any).",
   "会话已过期": "Session expired",
 
   // ---- settings form: sections ----
@@ -184,9 +185,9 @@ Object.assign(window.meowLang.EN, {
     "A UAC prompt will appear. The service then takes over from this process and the settings page reopens. Continue?",
   "将弹出管理员权限确认，服务会接替当前进程运行。继续？": "A UAC prompt will appear and the service takes over from this process. Continue?",
   "停止 Windows 服务？": "Stop the Windows service?", "卸载 Windows 服务？": "Uninstall the Windows service?",
-  "MeowFlixEmby 会随之停止。": " MeowFlixEmby stops with it.",
+  "MeowFlix 会随之停止。": " MeowFlix stops with it.",
   "桌面快捷方式": "Desktop shortcut", "已创建": "Created", "未创建": "Not created", "创建": "Create", "删除": "Delete",
-  "双击快捷方式打开本页；MeowFlixEmby 未运行时会先启动。": "Double-click it to open this page; MeowFlixEmby starts first if it is not running.",
+  "双击快捷方式打开本页；MeowFlix 未运行时会先启动。": "Double-click it to open this page; MeowFlix starts first if it is not running.",
   "（服务模式下创建在公共桌面）": " (created on the public desktop in service mode)",
 
   // ---- library ----

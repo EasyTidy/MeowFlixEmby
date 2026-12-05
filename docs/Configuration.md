@@ -1,6 +1,6 @@
 # Configuration Guide
 
-MeowFlixEmby is configured via a single YAML file (`meowflix.yaml`). Copy the example template
+MeowFlix is configured via a single YAML file (`meowflix.yaml`). Copy the example template
 to get started:
 
 ```bash
@@ -180,7 +180,7 @@ applies to the settings page, the library and the tray menu; the 文/A button at
 switches it for the current window. Titles, overviews and other library data come from the
 media server and are shown as they are.
 
-The page opens in MeowFlixEmby's own window (WebView2, the Edge engine built into Windows):
+The page opens in MeowFlix's own window (WebView2, the Edge engine built into Windows):
 no address bar, and the title bar color, title and icon follow the page's light/dark theme
 and icon style (Windows 11 recolors the title bar; Windows 10 switches light/dark only).
 Only one window is open at a time; opening it again focuses it. Without the WebView2 runtime
@@ -200,7 +200,7 @@ disk → cloud direct link → server stream), with progress synced back.
 
 ### Start Methods (Windows)
 
-The "运行方式" card on the settings tab manages how MeowFlixEmby starts, with the same
+The "运行方式" card on the settings tab manages how MeowFlix starts, with the same
 effect as the scripts in `deploy/windows`:
 
 | Method | What it does | Rights |
@@ -214,7 +214,7 @@ that points at this install. After you install or start the service from a norma
 instance, that instance exits and the service takes over; the settings page reopens once
 the service is up.
 
-The same card can **create a desktop shortcut** "MeowFlixEmby". Double-clicking it opens
+The same card can **create a desktop shortcut** "MeowFlix". Double-clicking it opens
 the settings page and starts the program first if needed. It runs
 `meowflix.exe -settings -config <config path>`, and its icon follows `tray.icon`. Changes are validated
 before they are written; saving from the form keeps the comments in your config file.
@@ -257,7 +257,7 @@ update:
   auto_install: false          # install new versions automatically
   interval_hours: 24
   prerelease: false
-  repo: EasyTidy/MeowFlixEmby
+  repo: EasyTidy/MeowFlix
   api_base: https://api.github.com
   mirror: ""                   # download mirror, see below
 ```

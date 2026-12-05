@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"
+	"github.com/EasyTidy/MeowFlix/pkg/mediaserver"
 )
 
 // Browsing (mediaserver.Browser) for the local library UI. Every listing is

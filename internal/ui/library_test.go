@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/playback"
-	"github.com/EasyTidy/MeowFlixEmby/pkg/remote"
+	"github.com/EasyTidy/MeowFlix/pkg/mediaserver"
+	"github.com/EasyTidy/MeowFlix/pkg/playback"
+	"github.com/EasyTidy/MeowFlix/pkg/remote"
 )
 
 type fakeLib struct {

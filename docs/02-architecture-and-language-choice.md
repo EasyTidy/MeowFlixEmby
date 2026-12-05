@@ -1,4 +1,4 @@
-# MeowFlixEmby — Architecture Decision & Language Rationale
+# MeowFlix — Architecture Decision & Language Rationale
 
 > Part 2. Previous: [01-Requirements & Background](01-requirements-and-background.md); Next: [03-Architecture Design](03-architecture-design.md)
 

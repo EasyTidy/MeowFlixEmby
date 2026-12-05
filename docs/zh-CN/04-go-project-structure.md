@@ -1,4 +1,4 @@
-# MeowFlixEmby — Go 工程分层与规范
+# MeowFlix — Go 工程分层与规范
 
 > 第 4 部分。上一篇：[03-架构设计](03-architecture-design.md)；下一篇：[05-实施计划](05-implementation-plan.md)
 
@@ -17,7 +17,7 @@
 ## 2. 目录结构
 
 ```
-MeowFlixEmby/
+MeowFlix/
 ├── cmd/
 │   └── meowflix/                # 独立运行入口（main 包，尽量薄）
 │       └── main.go

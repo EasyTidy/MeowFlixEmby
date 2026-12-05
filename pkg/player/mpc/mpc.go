@@ -21,7 +21,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/EasyTidy/MeowFlixEmby/pkg/player"
+	"github.com/EasyTidy/MeowFlix/pkg/player"
 )
 
 // MPC-HC wm_command IDs (from resource.h). CMD_SETPOS/-VOLUME are magic ids

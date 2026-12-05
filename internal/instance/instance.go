@@ -21,8 +21,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/EasyTidy/MeowFlixEmby/internal/i18n"
-	"github.com/EasyTidy/MeowFlixEmby/internal/ui"
+	"github.com/EasyTidy/MeowFlix/internal/i18n"
+	"github.com/EasyTidy/MeowFlix/internal/ui"
 )
 
 // FileName is the record's name, in the config file's directory.
@@ -141,7 +141,7 @@ func LoginLink(ctx context.Context, cfgPath string) (string, error) {
 }
 
 // OpenSettings opens the settings page of the daemon running for cfgPath:
-// in MeowFlixEmby's own window (a detached `meowflix -window` process) where
+// in MeowFlix's own window (a detached `meowflix -window` process) where
 // possible, else in a browser app window. See LoginLink for errors.
 func OpenSettings(ctx context.Context, cfgPath string) error {
 	rec := Running(cfgPath)
