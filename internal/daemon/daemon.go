@@ -404,6 +404,12 @@ func (d *Daemon) configureLog(c config.LogConfig) {
 	d.level.Set(ParseLevel(c.Level))
 	file := c.File
 	if file != "" {
+		// Relative to the config file, not the working directory: the
+		// autostart launcher (wscript) starts us from a different folder,
+		// which used to send the log somewhere unexpected or nowhere.
+		if !filepath.IsAbs(file) {
+			file = filepath.Join(filepath.Dir(d.opts.ConfigPath), file)
+		}
 		if abs, err := filepath.Abs(file); err == nil {
 			file = abs
 		}
