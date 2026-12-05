@@ -19,8 +19,8 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// Title is the window title suffix (pages prefix it, e.g. "主页 · MeowFlixEmby").
-const Title = "MeowFlixEmby"
+// Title is the window title suffix (pages prefix it, e.g. "主页 · MeowFlix").
+const Title = "MeowFlix"
 
 var (
 	user32   = windows.NewLazySystemDLL("user32.dll")
@@ -247,7 +247,7 @@ func (c *chrome) setIcon(style string) {
 // window process holds it.
 func singleInstance(dataDir string) (release func(), first bool) {
 	sum := sha256.Sum256([]byte(strings.ToLower(filepath.Clean(dataDir))))
-	name, _ := windows.UTF16PtrFromString(`Local\MeowFlixEmby-Window-` + hex.EncodeToString(sum[:8]))
+	name, _ := windows.UTF16PtrFromString(`Local\MeowFlix-Window-` + hex.EncodeToString(sum[:8]))
 	h, _, err := procCreateMutex.Call(0, 0, uintptr(unsafe.Pointer(name)))
 	if h == 0 {
 		return func() {}, true
@@ -256,7 +256,7 @@ func singleInstance(dataDir string) (release func(), first bool) {
 	return func() { _ = windows.CloseHandle(windows.Handle(h)) }, first
 }
 
-// focusExisting brings an open MeowFlixEmby window to the front.
+// focusExisting brings an open MeowFlix window to the front.
 func focusExisting() bool {
 	var found windows.HWND
 	cb := windows.NewCallback(func(hwnd uintptr, _ uintptr) uintptr {

@@ -1,6 +1,6 @@
 @echo off
 rem ---------------------------------------------------------------------------
-rem MeowFlixEmby - first-run setup (double-click me).
+rem MeowFlix - first-run setup (double-click me).
 rem
 rem This shim is deliberately pure ASCII: under chcp 65001 cmd.exe tracks batch
 rem file offsets in characters rather than bytes, so multi-line Chinese text in
@@ -9,7 +9,7 @@ rem All Chinese interaction therefore lives in deploy\windows\guide.ps1.
 rem ---------------------------------------------------------------------------
 chcp 65001 >nul
 setlocal
-title MeowFlixEmby - Setup
+title MeowFlix - Setup
 
 call :find_guide || goto :fail
 powershell -NoProfile -ExecutionPolicy Bypass -File "%GUIDE%" -Action setup -ShimDir "%~dp0"

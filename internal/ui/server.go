@@ -211,7 +211,7 @@ func (h *handler) validSession(r *http.Request) bool {
 }
 
 const lockedPage = `<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><title>MeowFlixEmby 设置</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>MeowFlix 设置</title>
 <link rel="icon" type="image/png" href="icons/classic.png"><script src="i18n.js"></script><script src="theme.js"></script><link rel="stylesheet" href="style.css"></head>
 <body data-locked><main class="locked"><img src="icons/classic.png" alt="" width="72" height="72">
 <h2>请从程序打开设置页</h2>

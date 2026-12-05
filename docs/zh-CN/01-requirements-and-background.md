@@ -1,4 +1,4 @@
-# MeowFlixEmby — 需求与背景分析
+# MeowFlix — 需求与背景分析
 
 > 本文档是设计方案的第 1 部分。配套文档：
 > - [02-方案选型与语言论证](02-architecture-and-language-choice.md)

@@ -1,4 +1,4 @@
-# MeowFlixEmby — Go Project Layering & Conventions
+# MeowFlix — Go Project Layering & Conventions
 
 > Part 4. Previous: [03-Architecture Design](03-architecture-design.md); Next: [05-Implementation Plan](05-implementation-plan.md)
 
@@ -17,7 +17,7 @@ Core principle: **interface-oriented programming + dependency injection**, enabl
 ## 2. Directory Structure
 
 ```
-MeowFlixEmby/
+MeowFlix/
 ├── cmd/
 │   └── meowflix/                # Standalone entry point (main package, keep thin)
 │       └── main.go

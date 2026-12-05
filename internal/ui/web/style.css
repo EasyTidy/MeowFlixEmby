@@ -21,6 +21,8 @@
   --shadow: rgba(0, 0, 0, .14);
   --shadow-strong: rgba(0, 0, 0, .25);
   --placeholder: #e7e4df;
+  --scroll-thumb: rgba(0, 0, 0, .22);
+  --scroll-thumb-hover: rgba(0, 0, 0, .38);
   color-scheme: light;
 }
 /* dark: explicit choice, or "auto" on a dark system */
@@ -41,6 +43,8 @@
   --shadow: rgba(0, 0, 0, .4);
   --shadow-strong: rgba(0, 0, 0, .6);
   --placeholder: #25252c;
+  --scroll-thumb: rgba(255, 255, 255, .22);
+  --scroll-thumb-hover: rgba(255, 255, 255, .38);
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -65,6 +69,26 @@
   }
 }
 * { box-sizing: border-box; }
+
+/* Scrollbars: thin, rounded and theme-colored instead of the default
+   system grey, so they match the page (WebView2/Chromium + Firefox). */
+/* The page never scrolls sideways (rows scroll themselves). clip keeps the
+   sticky header working; hidden is the fallback for older engines. */
+html, body { overflow-x: hidden; overflow-x: clip; }
+* { scrollbar-width: thin; }
+::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-track-piece { background: transparent; }
+/* Hidden until something scrolls (theme.js toggles .scrolling on <html>). */
+::-webkit-scrollbar-thumb {
+  background: transparent;
+  border: 3px solid transparent; border-radius: 99px; background-clip: padding-box;
+}
+html { scrollbar-color: transparent transparent; }
+html.scrolling { scrollbar-color: var(--scroll-thumb) transparent; }
+html.scrolling ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); background-clip: padding-box; }
+html.scrolling ::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); background-clip: padding-box; }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+::-webkit-scrollbar-corner { background: transparent; display: none; }
 body {
   margin: 0;
   font: 14px/1.5 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
@@ -123,6 +147,7 @@ code { font-size: 12px; word-break: break-all; }
   .field { grid-template-columns: 1fr; }
   .field .hint, .field .env { grid-column: 1; }
 }
+input, select, textarea { min-width: 0; }
 input[type=text], input[type=password], input[type=number], select, textarea {
   width: 100%; padding: 6px 8px;
   border: 1px solid var(--border); border-radius: 6px;

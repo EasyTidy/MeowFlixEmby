@@ -1,4 +1,4 @@
-// Package window shows the settings page in MeowFlixEmby's own window.
+// Package window shows the settings page in MeowFlix's own window.
 //
 // On Windows the page runs in a WebView2 control (the Edge engine that ships
 // with Windows 10/11) inside a native window whose title bar takes the page's

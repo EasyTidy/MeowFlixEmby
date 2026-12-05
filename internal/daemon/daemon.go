@@ -1,4 +1,4 @@
-// Package daemon supervises the MeowFlixEmby app in console and service mode.
+// Package daemon supervises the MeowFlix app in console and service mode.
 //
 // It owns everything around the cast session itself: watching the config file
 // and applying changes without a restart, the local settings page, the tray
@@ -163,7 +163,7 @@ func (d *Daemon) Run(ctx context.Context) error {
 	defer d.sink.close()
 
 	update.CleanupOld()
-	d.log.Info("MeowFlixEmby supervisor starting",
+	d.log.Info("MeowFlix supervisor starting",
 		slog.String("version", d.opts.Build.Version), slog.String("config", d.opts.ConfigPath))
 	if err := d.awaitSingleInstance(ctx); err != nil {
 		return err
@@ -208,7 +208,7 @@ func (d *Daemon) Run(ctx context.Context) error {
 }
 
 // ErrAlreadyRunning means another instance serves the same config.
-var ErrAlreadyRunning = errors.New("MeowFlixEmby is already running with this config")
+var ErrAlreadyRunning = errors.New("MeowFlix is already running with this config")
 
 // awaitSingleInstance keeps one daemon per config file: two would both
 // answer every cast with the same device id. A console start gives up; the
@@ -519,7 +519,7 @@ func (d *Daemon) shutdown() {
 	}
 	d.closeTray()
 	d.setStatus(func() { d.st.state = "stopped" })
-	d.log.Info("MeowFlixEmby stopped")
+	d.log.Info("MeowFlix stopped")
 }
 
 // Quit asks Run to stop (used by the tray menu).

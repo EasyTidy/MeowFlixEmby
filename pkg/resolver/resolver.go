@@ -1,6 +1,6 @@
 // Package resolver decides the best playback method for a media source: direct
 // local disk (mounted NAS), direct cloud/URL (strm/http), or HTTP stream via
-// the server. It is the core, backend-agnostic value of MeowFlixEmby.
+// the server. It is the core, backend-agnostic value of MeowFlix.
 package resolver
 
 import "github.com/EasyTidy/MeowFlixEmby/pkg/mediaserver"

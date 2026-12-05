@@ -141,7 +141,7 @@ func LoginLink(ctx context.Context, cfgPath string) (string, error) {
 }
 
 // OpenSettings opens the settings page of the daemon running for cfgPath:
-// in MeowFlixEmby's own window (a detached `meowflix -window` process) where
+// in MeowFlix's own window (a detached `meowflix -window` process) where
 // possible, else in a browser app window. See LoginLink for errors.
 func OpenSettings(ctx context.Context, cfgPath string) error {
 	rec := Running(cfgPath)

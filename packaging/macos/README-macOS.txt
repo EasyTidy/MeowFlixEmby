@@ -1,4 +1,4 @@
-MeowFlixEmby on macOS
+MeowFlix on macOS
 =====================
 
 Installed:

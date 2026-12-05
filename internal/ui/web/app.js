@@ -472,7 +472,7 @@ function renderInstall(st) {
     } else if (!st.running_as_service) {
       svcButtons.push(btn(t("启动"), "service-start", { primary: true, confirm: t("将弹出管理员权限确认，服务会接替当前进程运行。继续？") }));
     }
-    svcButtons.push(btn(t("卸载"), "service-uninstall", { confirm: t("卸载 Windows 服务？") + (st.running_as_service ? t("MeowFlixEmby 会随之停止。") : "") }));
+    svcButtons.push(btn(t("卸载"), "service-uninstall", { confirm: t("卸载 Windows 服务？") + (st.running_as_service ? t("MeowFlix 会随之停止。") : "") }));
   }
   rows.push(row(t("Windows 服务"),
     sv.installed ? (SERVICE_STATE[sv.state] || sv.state) + (sv.points_here ? "" : t("（指向其他位置）")) : t("未安装"),
@@ -480,7 +480,7 @@ function renderInstall(st) {
     svcButtons));
   rows.push(row(t("桌面快捷方式"),
     sc.exists ? t("已创建") : t("未创建"),
-    t("双击快捷方式打开本页；MeowFlixEmby 未运行时会先启动。") + (st.running_as_service ? t("（服务模式下创建在公共桌面）") : ""),
+    t("双击快捷方式打开本页；MeowFlix 未运行时会先启动。") + (st.running_as_service ? t("（服务模式下创建在公共桌面）") : ""),
     sc.exists ? [btn(t("删除"), "shortcut-remove")] : [btn(t("创建"), "shortcut-create", { primary: true })]));
   $("#install-rows").replaceChildren(...rows);
 }

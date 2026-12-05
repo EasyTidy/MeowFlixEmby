@@ -162,7 +162,7 @@ func (d *Daemon) stopService(o install.Options, uninstallIt bool) (i18n.Msg, err
 			}
 		}()
 		if uninstallIt {
-			return i18n.M("服务正在卸载，MeowFlixEmby 即将停止。之后双击 meowflix.exe 可以普通方式运行，或在设置中添加开机自启。"), nil
+			return i18n.M("服务正在卸载，MeowFlix 即将停止。之后双击 meowflix.exe 可以普通方式运行，或在设置中添加开机自启。"), nil
 		}
 		return i18n.M("服务即将停止，设置页会断开。双击 meowflix.exe 可重新打开（会以普通方式运行）。"), nil
 	}

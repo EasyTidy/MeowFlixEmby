@@ -1,4 +1,4 @@
-; MeowFlixEmby Windows installer (NSIS 3, Unicode). Per-user, no admin.
+; MeowFlix Windows installer (NSIS 3, Unicode). Per-user, no admin.
 ;
 ; Build (from the staged release layout, i.e. the extracted release .zip):
 ;   makensis -DVERSION=v1.2.3 -DNUMVERSION=1.2.3.0 -DARCH=amd64 \
@@ -63,7 +63,7 @@ VIAddVersionKey /LANG=2052 "LegalCopyright" "MIT License"
 !define MUI_COMPONENTSPAGE_NODESC
 
 !define MUI_FINISHPAGE_RUN "$INSTDIR\meowflix.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "启动 MeowFlixEmby 并打开设置"
+!define MUI_FINISHPAGE_RUN_TEXT "启动 MeowFlix 并打开设置"
 !define MUI_FINISHPAGE_SHOWREADME ""
 !define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
 !define MUI_FINISHPAGE_SHOWREADME_TEXT "打开安装目录"
@@ -95,8 +95,8 @@ Function ${UN}WaitUntilNotRunning
     FileClose $0
     Goto done
   locked:
-    MessageBox MB_YESNO|MB_ICONQUESTION "MeowFlixEmby 正在运行（$INSTDIR\meowflix.exe）。$\r$\n$\r$\n是否结束它并继续？$\r$\n（选「否」可以先自己从托盘菜单退出，然后重试）" IDYES kill
-    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "请先退出 MeowFlixEmby，然后点「重试」。" IDRETRY retry
+    MessageBox MB_YESNO|MB_ICONQUESTION "MeowFlix 正在运行（$INSTDIR\meowflix.exe）。$\r$\n$\r$\n是否结束它并继续？$\r$\n（选「否」可以先自己从托盘菜单退出，然后重试）" IDYES kill
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "请先退出 MeowFlix，然后点「重试」。" IDRETRY retry
     Abort
   kill:
     ; Match on the full image path so other installations are left alone.
@@ -106,7 +106,7 @@ Function ${UN}WaitUntilNotRunning
     ClearErrors
     FileOpen $0 "$INSTDIR\meowflix.exe" a
     IfErrors 0 +3
-      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "无法结束 MeowFlixEmby。如果它以 Windows 服务运行，请先停止服务（需要管理员），然后点「重试」。" IDRETRY retry
+      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "无法结束 MeowFlix。如果它以 Windows 服务运行，请先停止服务（需要管理员），然后点「重试」。" IDRETRY retry
       Abort
     FileClose $0
   done:
@@ -136,7 +136,7 @@ FunctionEnd
 ; ---------------------------------------------------------------------------
 ; Sections
 ; ---------------------------------------------------------------------------
-Section "MeowFlixEmby（必需）" SecMain
+Section "MeowFlix（必需）" SecMain
   SectionIn RO
   Call WaitUntilNotRunning
 
@@ -172,7 +172,7 @@ Section "MeowFlixEmby（必需）" SecMain
   WriteRegDWORD HKCU "${UNINST_KEY}" "EstimatedSize" 20480
 
   ; Start menu: meowflix.exe with no arguments opens the settings page and
-  ; starts MeowFlixEmby first if it is not running.
+  ; starts MeowFlix first if it is not running.
   CreateDirectory "$SMPROGRAMS\${APPNAME}"
   CreateShortcut "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk" "$INSTDIR\meowflix.exe" "" "$INSTDIR\meowflix.ico" 0
   CreateShortcut "$SMPROGRAMS\${APPNAME}\新手入门指南.lnk" "$INSTDIR\新手入门指南.md"

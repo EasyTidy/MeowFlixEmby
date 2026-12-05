@@ -1,4 +1,4 @@
-// Package update checks GitHub Releases for a newer MeowFlixEmby build and
+// Package update checks GitHub Releases for a newer MeowFlix build and
 // installs it in place of the running executable.
 //
 // Release assets follow the naming used by .github/workflows/release.yml:
@@ -27,7 +27,7 @@ const ChecksumsAsset = "SHA256SUMS.txt"
 // DefaultAPIBase is the public GitHub REST API.
 const DefaultAPIBase = "https://api.github.com"
 
-const userAgent = "MeowFlixEmby-updater"
+const userAgent = "MeowFlix-updater"
 
 // Options configures a check or install.
 type Options struct {

@@ -86,7 +86,7 @@ func (d *Daemon) configureTray(c config.TrayConfig) {
 		return
 	}
 	t, err := tray.Start(tray.Options{
-		Tooltip:         "MeowFlixEmby",
+		Tooltip:         "MeowFlix",
 		Icon:            c.IconStyle(),
 		OnOpenSettings:  d.openSettings,
 		OnCheckUpdate:   func() { _, _ = d.CheckUpdate(d.ctx) },

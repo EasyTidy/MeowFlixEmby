@@ -115,10 +115,40 @@ function progressBar(pct) {
   return el("div", { class: "progress" }, fill);
 }
 
+// strip builds a horizontally scrolling row with arrow buttons and no
+// visible scrollbar: the arrows page by ~80% of the width, the mouse wheel
+// scrolls it sideways, and they hide at either end (or when nothing overflows).
+function strip(...children) {
+  const sc = el("div", { class: "scroller" }, ...children);
+  const prev = el("button", { type: "button", class: "strip-btn prev", "aria-label": t("向左翻页"), title: t("向左翻页") }, "‹");
+  const next = el("button", { type: "button", class: "strip-btn next", "aria-label": t("向右翻页"), title: t("向右翻页") }, "›");
+  const wrap = el("div", { class: "strip" }, prev, sc, next);
+  const step = () => Math.max(240, Math.round(sc.clientWidth * 0.8));
+  const update = () => {
+    const max = sc.scrollWidth - sc.clientWidth;
+    wrap.classList.toggle("static", max <= 1);
+    prev.hidden = sc.scrollLeft <= 1;
+    next.hidden = sc.scrollLeft >= max - 1;
+  };
+  prev.addEventListener("click", () => sc.scrollBy({ left: -step(), behavior: "smooth" }));
+  next.addEventListener("click", () => sc.scrollBy({ left: step(), behavior: "smooth" }));
+  sc.addEventListener("scroll", update, { passive: true });
+  sc.addEventListener("wheel", (e) => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {   // vertical wheel scrolls sideways
+      sc.scrollLeft += e.deltaY;
+      e.preventDefault();
+      update();
+    }
+  }, { passive: false });
+  if (window.ResizeObserver) new ResizeObserver(update).observe(sc);
+  requestAnimationFrame(update);
+  return wrap;
+}
+
 function row(title, items, wide, moreHref) {
   const h = el("h2", {}, title);
   if (moreHref) h.append(el("a", { href: moreHref }, t("查看全部 ›")));
-  return el("section", { class: "row" }, h, el("div", { class: "scroller" }, ...items.map((it) => card(it, wide))));
+  return el("section", { class: "row" }, h, strip(...items.map((it) => card(it, wide))));
 }
 
 function hero(it, { detail = false } = {}) {
@@ -301,7 +331,7 @@ async function viewItem(id) {
       else art.append(el("div", { class: "fallback" }, p.name.slice(0, 1)));
       return el("div", { class: "card-item" }, art, el("div", { class: "title" }, p.name), el("div", { class: "sub" }, p.role || " "));
     });
-    nodes.push(el("section", { class: "row people" }, el("h2", {}, t("演职人员")), el("div", { class: "scroller" }, ...cards)));
+    nodes.push(el("section", { class: "row people" }, el("h2", {}, t("演职人员")), strip(...cards)));
   }
   if (it.studios?.length) nodes.push(el("p", { class: "lib-pad muted small" }, t("出品：") + it.studios.join(" / ")));
   lib.replaceChildren(...nodes);
@@ -347,9 +377,9 @@ for (const b of document.querySelectorAll("#nowbar [data-cmd]")) {
 
 // ---- router -------------------------------------------------------------------
 
-// setTitle names the window ("九门 · MeowFlixEmby").
+// setTitle names the window ("九门 · MeowFlix").
 function setTitle(page) {
-  document.title = page ? `${page} · MeowFlixEmby` : "MeowFlixEmby";
+  document.title = page ? `${page} · MeowFlix` : "MeowFlix";
   window.meowTheme?.titleChanged();
 }
 

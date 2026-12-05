@@ -1,4 +1,4 @@
-// Package config loads and validates MeowFlixEmby runtime configuration.
+// Package config loads and validates MeowFlix runtime configuration.
 //
 // Configuration is YAML-first with environment-variable overrides for a small
 // set of sensitive fields, so credentials need not be committed to disk.

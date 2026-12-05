@@ -10,7 +10,7 @@ var en = map[string]string{
 	"%s":                    "%s",
 	"设置页已关闭（配置 ui.enabled: false）": "the settings page is disabled (ui.enabled: false)",
 	"设置页启动失败：%s":         "Settings page failed to start: %s",
-	"托盘图标将在程序重启后显示。":     "The tray icon appears after MeowFlixEmby restarts.",
+	"托盘图标将在程序重启后显示。":     "The tray icon appears after MeowFlix restarts.",
 
 	// tray
 	"启动中":        "Starting",
@@ -45,17 +45,17 @@ var en = map[string]string{
 	"已安装并启动 Windows 服务（开机自动运行，无需登录）。": "Windows service installed and started (runs at boot, no login needed). ",
 	"开机自启已移除（与服务二选一）。":                "Autostart removed (use one or the other). ",
 	"当前进程即将退出，设置页会在服务就绪后重新打开。":        "This process exits now; the settings page reopens when the service is ready.",
-	"服务正在卸载，MeowFlixEmby 即将停止。之后双击 meowflix.exe 可以普通方式运行，或在设置中添加开机自启。": "Uninstalling the service; MeowFlixEmby stops now. Afterwards double-click meowflix.exe to run it normally, or add autostart in the settings.",
+	"服务正在卸载，MeowFlix 即将停止。之后双击 meowflix.exe 可以普通方式运行，或在设置中添加开机自启。": "Uninstalling the service; MeowFlix stops now. Afterwards double-click meowflix.exe to run it normally, or add autostart in the settings.",
 	"服务即将停止，设置页会断开。双击 meowflix.exe 可重新打开（会以普通方式运行）。":                       "The service stops now and the settings page disconnects. Double-click meowflix.exe to open it again (it then runs normally).",
 	"Windows 服务已卸载。": "Windows service uninstalled.",
 	"Windows 服务已停止。": "Windows service stopped.",
 
 	// instance / double-click
 	"设置页不可用": "the settings page is unavailable",
-	"MeowFlix 已在运行（PID %d），但%s":         "MeowFlixEmby is already running (PID %d), but %s",
-	"MeowFlix 已在运行（PID %d），但无法连接设置页：%s": "MeowFlixEmby is already running (PID %d), but its settings page cannot be reached: %s",
-	"MeowFlixEmby 没有在运行":                 "MeowFlixEmby is not running",
-	"MeowFlixEmby 没有在 45 秒内启动，请检查服务状态或日志": "MeowFlixEmby did not start within 45 seconds; check the service status or the log",
+	"MeowFlix 已在运行（PID %d），但%s":         "MeowFlix is already running (PID %d), but %s",
+	"MeowFlix 已在运行（PID %d），但无法连接设置页：%s": "MeowFlix is already running (PID %d), but its settings page cannot be reached: %s",
+	"MeowFlix 没有在运行":                 "MeowFlix is not running",
+	"MeowFlix 没有在 45 秒内启动，请检查服务状态或日志": "MeowFlix did not start within 45 seconds; check the service status or the log",
 
 	// library
 	"尚未连接到媒体服务器（检查服务器设置，或稍后重试）": "Not connected to the media server (check the server settings, or try again shortly)",

@@ -1,6 +1,6 @@
 # 新手入门指南（Windows）
 
-第一次用 MeowFlixEmby？照着这篇从头做一遍就能用。**全程不需要敲命令**，双击即可。
+第一次用 MeowFlix？照着这篇从头做一遍就能用。**全程不需要敲命令**，双击即可。
 
 > 只想快速了解它是做什么的：在 Emby / Jellyfin 网页上点视频 → **Play On / 投放** → 选你的电脑，
 > 视频就在你本机的播放器（mpv / PotPlayer / VLC / MPC-HC）里打开，进度还会回传给服务器。
@@ -105,7 +105,7 @@ players:
 会弹出一个黑色窗口，打印类似这样的日志：
 
 ```
-level=INFO msg="MeowFlixEmby starting" server_type=emby device_name="MeowFlix (MY-PC)"
+level=INFO msg="MeowFlix starting" server_type=emby device_name="MeowFlix (MY-PC)"
 level=INFO msg=authenticated device_id=xxxxxxxx
 ```
 
@@ -208,7 +208,7 @@ level=INFO msg=authenticated device_id=xxxxxxxx
 
 ### 视频卡顿 / 走了服务器中转
 
-MeowFlixEmby 会按这个优先级挑播放方式：**本地已挂载磁盘 → 网盘直连 → 服务器 HTTP 串流**。
+MeowFlix 会按这个优先级挑播放方式：**本地已挂载磁盘 → 网盘直连 → 服务器 HTTP 串流**。
 如果你的片源在 NAS 上、本机也映射了网络驱动器，可以配置 `playback.path_maps`
 把服务器路径映射成本地盘符，播放器就直接读盘不走网络中转了：
 

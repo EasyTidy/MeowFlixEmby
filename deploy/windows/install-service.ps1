@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Install, remove, or control the MeowFlixEmby Windows service.
+  Install, remove, or control the MeowFlix Windows service.
 
 .DESCRIPTION
   Thin wrapper around the daemon's built-in service control (meowflix.exe

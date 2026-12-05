@@ -122,7 +122,7 @@ func flavorFor(t config.ServerType) (emby.Flavor, error) {
 // so the client appears under "Play On", then consume inbound commands. Later
 // milestones (M4/M5) replace the log-only consumer with resolve + play + report.
 func (a *App) Run(ctx context.Context) error {
-	a.log.Info("MeowFlixEmby starting",
+	a.log.Info("MeowFlix starting",
 		slog.String("server_type", string(a.cfg.Server.Type)),
 		slog.String("device_name", a.cfg.Server.DeviceName),
 	)
@@ -178,7 +178,7 @@ func (a *App) Run(ctx context.Context) error {
 
 	err = session.Run(ctx)
 	<-consumed
-	a.log.Info("MeowFlixEmby shutting down")
+	a.log.Info("MeowFlix shutting down")
 	if err != nil {
 		return fmt.Errorf("run: %w", err)
 	}
