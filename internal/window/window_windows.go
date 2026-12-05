@@ -111,6 +111,12 @@ func Run(opts Options) error {
 	defer w.Destroy()
 	hwnd := windows.HWND(uintptr(w.Window()))
 	w.SetSize(int(px(900)), int(px(600)), webview.HintMin)
+	// Show it explicitly: go-webview2's ShowWindow call is the process's
+	// first one and can be overridden by a SW_HIDE start-up flag from the
+	// parent, leaving the window invisible while the process stays alive.
+	const swShow = 5
+	_, _, _ = procShowWindow.Call(uintptr(hwnd), swShow)
+	_, _, _ = procSetForegroundWindow.Call(uintptr(hwnd))
 
 	c := &chrome{hwnd: hwnd, icon: opts.Icon}
 	c.setIcon("classic")
